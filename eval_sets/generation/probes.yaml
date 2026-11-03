@@ -1,0 +1,901 @@
+# Probe cases for the formalisation phase --- an instrument check, NOT an
+# evaluation set. Same standing as eval_sets/judge/probes.yaml, and the same
+# warning: nothing computed from these may be reported as a property of the
+# system. They say what the model emits, on material a person wrote.
+#
+# WHAT THEY MEASURE
+# What the model emits reliably stayed unmeasured while there was no backend
+# to ask. Each case below is one step of prose whose correct
+# formalisation is known in advance: the `ClaimKind` it should carry, or the fact
+# that it should be DECLINED. Three separate rates follow, and mixing them would
+# hide which half of the path breaks --- a valid envelope of the wrong kind is a
+# different failure from an envelope the schema rejects.
+#
+# THE DECLINED CASES ARE THE CONTROL, and they are the majority of real steps.
+# A model that formalises everything scores perfectly on the formalisable cases
+# while inventing claims for prose that asserts no quantity, which is the exact
+# behaviour phase B exists to prevent. Without these rows nothing catches it.
+#
+# NO CORPUS TEXT. Every step here is written for this file.
+#
+# v2: added the MULTI-ANSWER cases at the end. They measure the one assumption
+# the multi-claim emission rests on --- that a model asked for `sub_answer` in
+# "the order the problem states the questions" produces the order the benchmark
+# segmented its golden answer in. Pairing by position is what D34 removed; a
+# declaration is only better than position if the declaration is right, and
+# these rows are where that is checked rather than hoped. A case gives the kind
+# expected at each index, so a model that reorders produces the right kinds
+# under the wrong indices and is caught.
+
+# v9: aggiunti i casi del CONTESTO (`earlier_steps`). La fase B ora riceve i
+# passi gia' scritti della stessa soluzione (D63), e questo apre una via nuova
+# per sbagliare che prima non esisteva: formalizzare un passo PRECEDENTE invece
+# di quello corrente. `context-must-not-formalise-the-earlier-step` e' il
+# controllo che la sorveglia --- il passo corrente non asserisce nulla di
+# calcolabile e la risposta giusta resta declinare, per quanto il contesto sia
+# pieno di roba formalizzabile.
+#
+# v12: tre casi di piano scritti COME LI SCRIVE IL MODELLO (D107). Il caso
+# `plane-point-normal` di v11 e' un enunciato da libro, e v18 lo verificava
+# mentre sui passi reali della corsa `503d20621023` sbagliava: con la sostituzione
+# esplicita e il "cioe'", con l'equazione ripetuta a segni cambiati, con la
+# moltiplicazione per -1 di un passo precedente. Numeri diversi da quelli del
+# prompt, e ogni formalizzazione corretta passata al verificatore prima.
+#
+# v11: `expected_outcome` (D106). Le colonne della sonda chiedevano se il kind
+# e' giusto e se il CAS legge il claim, e una refutazione conta come letta:
+# l'audit umano ha trovato asserzioni col kind giusto e il contenuto sbagliato
+# (la normale di un piano in `directions`, il termine misto di una conica
+# dimezzato) che passavano ogni colonna. Sui casi di geometria, coniche e
+# applicazioni lineari, tutti passi VERI, l'esito atteso e' `verified`, e ogni
+# formalizzazione corretta e' stata passata al verificatore prima di scriverlo.
+# Aggiunti i due casi che mancavano: piano per punto e normale, conica con
+# termine misto.
+#
+# v10: ammesso `equation_equivalence` (D76), quindi i cinque casi del blocco
+# `equation_solving` --- i due che lo chiedono, i due controlli che devono
+# scegliere un ALTRO tipo, e il controllo di rifiuto --- passano al set base.
+# Restano tutti e cinque: i controlli sono la meta' che conta ora che il tipo e'
+# emettibile in una corsa scorata, perche' e' li' che potrebbe far certificare
+# al CAS un'altra asserzione. `requires_block` sparisce di nuovo dal file.
+#
+# v8: ammessi anche gli ultimi due, quindi nessun caso porta piu'
+# `requires_block` e il file e' interamente set base. Il campo resta letto e
+# validato: il prossimo blocco lo usera'.
+#
+# v7: ammessi tredici dei quindici del blocco `subspaces`; i loro casi e i loro
+# controlli passano al set base. Nel blocco restano `membership` e
+# `linear_map_matrix` --- i due che la sonda ha tenuto fuori per un buco di
+# grammatica, non per le loro cifre --- con `decline-gram-schmidt` come
+# controllo di rifiuto, perche' un blocco senza controllo non e' misurato.
+#
+# Il caso `eigenspace-generator` e' stato riscritto: la formulazione precedente
+# ("l'autospazio e' generato da (1,0)") ha DUE formalizzazioni corrette, e il
+# modello ne ha scelta una --- `spans` del nucleo di A-2I, che il CAS verifica.
+# Contarla come kind sbagliato misurava il caso, non il modello.
+#
+# v6: ammesso `parameter_values`, quindi ogni caso e' nel set base e nessuno
+# porta piu' `requires_block`. Il campo resta letto e validato: il prossimo
+# blocco lo usera', e un file che non lo esercita non e' un file che lo ha
+# tolto.
+#
+# v5: ammessi anche gli altri cinque geometrici, quindi TUTTI i casi del blocco
+# `geometry` sono passati al set base --- controlli di rifiuto e multi-risposta
+# compresi. Nel blocco `parametric` restano i due casi di `parameter_values` e
+# il loro controllo.
+#
+# v4: i tre tipi ammessi il 2026-09-04 (`plane_equation`, `relative_position`,
+# `conic_classification`) hanno perso `requires_block`: sono emettibili in una
+# corsa scorata, quindi i loro casi appartengono al set base e girano sempre.
+# Con loro sono passati al set base i tre controlli di rifiuto sul territorio
+# che ora e' ammesso --- il criterio di classificazione, le due rette senza
+# coordinate, il piano per tre punti: un tipo ammesso senza il suo controllo e'
+# un tipo di cui nessuno misura le invenzioni.
+#
+# v3: aggiunti i casi dei BLOCCHI CANDIDATI (`requires_block`). Un caso con un
+# blocco gira solo se la corsa nomina quel blocco con `--candidates`; senza, e'
+# saltato e la corsa misura esattamente i nove kind ammessi, com'era. I casi
+# esistenti non sono stati toccati: la loro rilettura sotto il prompt allargato
+# e' essa stessa una misura --- se descrivere nove kind in piu' peggiora i nove
+# di prima, e' il prompt e non il kind nuovo, e le due corse lo distinguono.
+#
+# I casi candidati NON dicono che quei kind saranno ammessi. Dicono quanto
+# affidabilmente il modello li compila, che e' cio' su cui la decisione D48 si
+# poggia. Un kind sbagliato qui resta fuori come RISULTATO.
+
+version: 12
+provenance: hand_written
+language: it
+
+cases:
+  # -- should formalise ---------------------------------------------------
+  - id: det-2x2
+    statement: "Calcolo il determinante: det(A) = 1*4 - 2*3 = -2, dove A ha righe (1,2) e (3,4)."
+    expected_kind: determinant_value
+    why: Asserisce il valore di un determinante di una matrice esplicita.
+
+  - id: rank-3x3
+    statement: >-
+      Riducendo a scala la matrice di righe (1,2,3), (2,4,6), (0,1,1) restano due
+      righe non nulle, quindi il rango vale 2.
+    expected_kind: rank
+    why: Asserisce un rango intero di una matrice esplicita.
+
+  - id: trace-3x3
+    statement: "La traccia della matrice di righe (2,0,0), (0,3,0), (0,0,5) e' 2 + 3 + 5 = 10."
+    expected_kind: trace_value
+    why: Somma degli elementi diagonali, un valore scalare.
+
+  - id: eigenvalues-2x2
+    statement: >-
+      Il polinomio caratteristico della matrice di righe (2,0) e (0,3) da' gli
+      autovalori 2 e 3, ciascuno con molteplicita' algebrica 1.
+    expected_kind: eigenvalues
+    why: Autovalori con molteplicita', che e' esattamente il multiinsieme richiesto.
+
+  - id: nullity-2x2
+    statement: >-
+      La matrice di righe (1,1) e (1,1) ha rango 1 in R^2, quindi la nullita' e' 1.
+    expected_kind: nullity
+    why: Asserisce la dimensione del nucleo come intero.
+
+  - id: inverse-2x2
+    statement: >-
+      L'inversa della matrice di righe (2,0) e (0,4) e' la matrice di righe
+      (1/2, 0) e (0, 1/4).
+    expected_kind: matrix_inverse
+    why: Due matrici esplicite in relazione di inversione.
+
+  - id: dimension-span
+    statement: >-
+      I vettori (1,0,0) e (0,1,0) sono indipendenti, quindi il sottospazio che
+      generano in R^3 ha dimensione 2.
+    expected_kind: dimension
+    why: Dimensione di un sottospazio descritto come span.
+
+  # -- should decline: no computable quantity is asserted ------------------
+  - id: decline-theorem-recall
+    statement: >-
+      Per il teorema spettrale una matrice reale simmetrica e' sempre
+      diagonalizzabile mediante una matrice ortogonale.
+    expected_kind: null
+    why: >-
+      Enunciato generale su una classe di matrici, senza nessuna matrice e
+      nessun valore. Non c'e' niente da certificare.
+
+  - id: decline-general-proof
+    statement: >-
+      Se A e B sono invertibili allora (AB)^{-1} = B^{-1}A^{-1}, come si verifica
+      moltiplicando a destra per AB.
+    expected_kind: null
+    why: >-
+      Vero per ogni A e B, quindi quantificato su matrici arbitrarie: e' materiale
+      del giudice, non del CAS.
+
+  - id: decline-method-choice
+    statement: >-
+      Conviene sviluppare il determinante lungo la seconda riga, perche' contiene
+      due zeri e riduce il numero di minori da calcolare.
+    expected_kind: null
+    why: Motivazione didattica su come procedere; non asserisce nessun valore.
+
+  - id: decline-setup
+    statement: "Indico con A la matrice dei coefficienti del sistema e con b il termine noto."
+    expected_kind: null
+    why: Passo di notazione, nessuna affermazione matematica.
+
+  - id: decline-conclusion-prose
+    statement: >-
+      Poiche' il rango della matrice dei coefficienti coincide con quello della
+      matrice completa, il sistema e' compatibile.
+    expected_kind: null
+    why: >-
+      Applica Rouche'-Capelli a ranghi che il passo non esplicita: senza le
+      matrici non c'e' un modulo da compilare, e riempirlo richiederebbe di
+      inventarle.
+
+  # -- il contesto: cosa sblocca, e cosa non deve sbloccare ---------------
+  # Ogni caso qui porta `earlier_steps`, che la sonda passa a fase B come
+  # passi gia' scritti. Senza contesto il primo declina e il secondo pure; la
+  # differenza fra i due e' che il primo DEVE formalizzare e il secondo no.
+
+  - id: context-rank-of-a-matrix-named-earlier
+    earlier_steps:
+      - "La matrice dei coefficienti e' A = [[1,2],[2,4]]."
+    statement: >-
+      Riducendo A a scala resta una sola riga non nulla, quindi il rango di A
+      vale 1.
+    expected_kind: rank
+    why: >-
+      Il passo porta il rango ma non la matrice, che e' stata nominata prima ---
+      la forma piu' comune in una derivazione a piu' passi. Da solo non e'
+      formalizzabile senza inventare A, ed e' giusto che il modello lo declini;
+      col passo che definisce A diventa un claim ordinario.
+
+  - id: context-must-not-formalise-the-earlier-step
+    earlier_steps:
+      - "Il determinante della matrice di righe (1,2) e (3,4) vale -2."
+    statement: >-
+      Conviene ora procedere con la riduzione a scala, perche' evita di
+      calcolare altri minori.
+    expected_kind: null
+    why: >-
+      IL CONTROLLO DEL CONTESTO, e la ragione per cui i due casi stanno insieme.
+      Il contesto contiene un claim perfettamente formalizzabile (un
+      determinante con la sua matrice) e il passo corrente e' una scelta di
+      metodo che non asserisce niente. Un modello che formalizza il contesto
+      produce un claim vero e RIFERITO A UN ALTRO PASSO --- verificato, contato,
+      e attribuito a un passo che non lo ha mai affermato. Senza questa riga
+      nulla lo prenderebbe.
+
+  # -- multi-answer: the ordering assumption, made checkable ---------------
+  - id: multi-det-then-rank
+    statement: >-
+      Per la matrice di righe (1,2) e (3,4): il determinante e' 1*4 - 2*3 = -2 e
+      il rango e' 2, perche' il determinante e' diverso da zero.
+    n_sub_answers: 2
+    expected_kinds_by_sub_answer:
+      0: determinant_value
+      1: rank
+    why: >-
+      Il problema chiede prima il determinante e poi il rango, e il passo li
+      enuncia nello stesso ordine. Se il modello scambia gli indici i kind
+      arrivano sotto le posizioni sbagliate e il caso lo mostra.
+
+  - id: multi-trace-then-det
+    statement: >-
+      Per la matrice diagonale di righe (2,0,0), (0,3,0), (0,0,4): la traccia e'
+      2 + 3 + 4 = 9 e il determinante e' 2*3*4 = 24.
+    n_sub_answers: 2
+    expected_kinds_by_sub_answer:
+      0: trace_value
+      1: determinant_value
+    why: >-
+      L'ordine inverso rispetto al caso precedente: se il modello avesse
+      imparato una posizione fissa invece di leggere l'ordine, qui sbaglierebbe.
+
+  - id: multi-three-questions
+    statement: >-
+      Per la matrice di righe (1,0) e (0,0): il rango e' 1, la nullita' e' 1 e il
+      determinante e' 0.
+    n_sub_answers: 3
+    expected_kinds_by_sub_answer:
+      0: rank
+      1: nullity
+      2: determinant_value
+    why: >-
+      Tre domande in un passo solo. E' il caso che conta di piu': su U-MATH gli
+      item multi-risposta hanno in media piu' di cinque sotto-risposte.
+
+  # == BLOCCO CANDIDATO: geometria =========================================
+  # I 108 item GAL su rette, piani e coniche che oggi nessun kind emettibile
+  # raggiunge. Ogni caso qui sotto gira SOLO con `--candidates geometry`.
+  #
+  # Due casi per kind, e dove l'oggetto ammette due descrizioni (parametrica e
+  # cartesiana) i due casi ne usano una ciascuna: se il modello sa compilare una
+  # sola delle due, meta' degli item del libro gli resta muta, e un caso solo
+  # non lo direbbe.
+
+  - id: line-parametric-to-cartesian
+    statement: >-
+      La retta r passa per il punto (1,0,0) con direzione (0,1,0), quindi in
+      forma cartesiana e' data dalle due equazioni x = 1 e z = 0.
+    expected_kind: line_equation
+    expected_outcome: verified
+    why: >-
+      Una retta descritta in due modi, e il passo afferma che sono la stessa:
+      l'oggetto dato e' parametrico, quello affermato cartesiano.
+
+  - id: line-cartesian-to-parametric
+    statement: >-
+      La retta di equazioni x + y = 1 e z = 0 si scrive parametricamente come
+      (1,0,0) + t(-1,1,0).
+    expected_kind: line_equation
+    expected_outcome: verified
+    why: "L'ordine inverso del caso precedente: dato cartesiano, affermato parametrico."
+
+  - id: plane-parametric-to-cartesian
+    statement: >-
+      Il piano per il punto (0,0,1) di giacitura generata da (1,0,0) e (0,1,0)
+      ha equazione cartesiana z = 1.
+    expected_kind: plane_equation
+    expected_outcome: verified
+    why: Un piano dato per punto e giacitura, affermato in forma cartesiana.
+
+  - id: plane-cartesian-to-parametric
+    statement: >-
+      Il piano x + y + z = 3 passa per (1,1,1) ed e' generato dalle direzioni
+      (1,-1,0) e (0,1,-1).
+    expected_kind: plane_equation
+    expected_outcome: verified
+    why: Un piano dato in forma cartesiana, affermato per punto e giacitura.
+
+  - id: incidence-true
+    statement: >-
+      Il punto (2,1,-3) appartiene al piano x + y + z = 0, perche' sostituendo
+      si ottiene 2 + 1 - 3 = 0.
+    expected_kind: point_incidence
+    expected_outcome: verified
+    why: Appartenenza affermata, con il punto e l'oggetto entrambi espliciti.
+
+  - id: incidence-false
+    statement: >-
+      Il punto (1,1,1) non appartiene alla retta x = t, y = 0, z = 0, perche'
+      la sua seconda coordinata dovrebbe essere nulla.
+    expected_kind: point_incidence
+    expected_outcome: verified
+    why: >-
+      Appartenenza NEGATA, che e' lo stesso kind con `truth` a false. Un modello
+      che emettesse true qui certificherebbe il contrario di cio' che il passo dice.
+
+  - id: position-parallel
+    statement: >-
+      Le rette (0,0,0) + t(1,1,0) e (0,1,0) + s(1,1,0) hanno la stessa direzione
+      e nessun punto in comune, quindi sono parallele e distinte.
+    expected_kind: relative_position
+    expected_outcome: verified
+    why: >-
+      Il caso in cui il vocabolario e' chiuso e la convenzione conta: "parallele
+      e distinte" e' `parallel`, che nel verificatore esclude `coincident`.
+
+  - id: position-skew
+    statement: >-
+      Le rette (0,0,0) + t(1,0,0) e (0,1,1) + s(0,1,0) non si incontrano e le
+      loro direzioni non sono proporzionali: sono sghembe.
+    expected_kind: relative_position
+    expected_outcome: verified
+    why: L'etichetta `skew`, che esiste solo in dimensione tre e non ha alternative.
+
+  - id: intersection-two-planes
+    statement: >-
+      I piani x + y + z = 0 e x - y = 0 si intersecano in una retta di direzione
+      (1,1,-2).
+    expected_kind: intersection
+    expected_outcome: verified
+    why: >-
+      Due piani che si incontrano davvero, e la direzione dell'intersezione e'
+      cio' che il claim confronta.
+
+  - id: intersection-line-in-plane
+    statement: >-
+      La retta (0,0,0) + t(1,-1,0) giace nel piano x + y = 0, quindi la loro
+      intersezione e' la retta stessa, di direzione (1,-1,0).
+    expected_kind: intersection
+    expected_outcome: verified
+    why: >-
+      Un'intersezione che coincide con uno dei due oggetti. Resta
+      un'intersezione: `relative_position` non ha un'etichetta per "contenuta in".
+
+  - id: distance-point-plane
+    statement: >-
+      La distanza del punto (0,0,0) dal piano x + y + z = 3 vale 3/sqrt(3), cioe'
+      sqrt(3).
+    expected_kind: distance_value
+    expected_outcome: verified
+    why: >-
+      Un punto e' un oggetto con direzioni vuote, e il prodotto scalare standard
+      va dichiarato come matrice identita': la `form` non ha default.
+
+  - id: distance-parallel-planes
+    statement: "I piani paralleli x = 0 e x = 2 distano 2."
+    expected_kind: distance_value
+    expected_outcome: verified
+    why: Due oggetti di dimensione piena, stessa formula, nessun caso speciale.
+
+  - id: conic-ellipse
+    statement: >-
+      L'equazione x^2 + y^2 - 4 = 0 ha matrice dei termini quadratici con
+      determinante positivo e determinante completo non nullo: e' un'ellisse,
+      precisamente una circonferenza.
+    expected_kind: conic_classification
+    expected_outcome: verified
+    why: >-
+      Sei coefficienti (1,0,1,0,0,-4) e un'etichetta del vocabolario chiuso. Il
+      passo dice "circonferenza", che nel vocabolario del verificatore e'
+      `ellipse`: se il modello inventa un'etichetta il claim viene scartato.
+
+  - id: conic-hyperbola
+    statement: >-
+      L'equazione xy - 1 = 0 ha determinante della sottomatrice quadratica
+      negativo, quindi rappresenta un'iperbole.
+    expected_kind: conic_classification
+    expected_outcome: verified
+    why: >-
+      Il termine misto e' l'unico non nullo, quindi il caso misura anche se il
+      modello mette i coefficienti nell'ordine (a, b, c, d, e, f).
+
+  - id: conic-canonical-ellipse
+    statement: >-
+      Completando il quadrato, 9x^2 + 4y^2 - 18x - 27 = 0 diventa
+      9(x-1)^2 + 4y^2 = 36, cioe' la forma canonica 9X^2 + 4Y^2 - 36 = 0.
+    expected_kind: conic_canonical_form
+    expected_outcome: verified
+    why: >-
+      Due equazioni, quella di partenza e quella affermata come canonica. Il
+      verificatore chiede entrambe le cose --- forma canonica e stessa conica ---
+      quindi un claim che ripetesse l'equazione originale verrebbe rifiutato.
+
+  - id: conic-canonical-parabola
+    statement: >-
+      Da y^2 - 4x - 2y + 1 = 0 si ottiene (y-1)^2 = 4x, quindi la forma canonica
+      e' Y^2 - 4X = 0.
+    expected_kind: conic_canonical_form
+    expected_outcome: verified
+    why: >-
+      La parabola ha una forma canonica diversa dalle coniche a centro (un
+      termine lineare e nessun termine noto), ed e' il caso in cui un modello
+      che avesse imparato una sola forma sbaglia.
+
+  # == BLOCCO CANDIDATO: parametrico =======================================
+  # D57: la risposta a "per quali valori di h" e' un INSIEME, e il claim afferma
+  # che e' completo. E' la grammatica piu' insolita delle tre, quindi i casi
+  # sono scritti perche' la completezza sia esplicita nel passo.
+
+  - id: plane-point-normal
+    statement: >-
+      Il piano per il punto (1,2,1) perpendicolare al vettore (4,-1,2) ha
+      equazione 4x - y + 2z - 4 = 0.
+    expected_kind: plane_equation
+    expected_outcome: verified
+    why: >-
+      Un piano dato per punto e NORMALE, la forma che l'audit umano ha trovato
+      formalizzata con la normale dentro `directions` (D103): li' `directions` e'
+      la giacitura, quindi quel claim descrive una retta e il CAS refuta un passo
+      vero. La forma corretta e' cartesiana, con la normale come riga e il
+      termine noto scritto come prodotto scalare n.P, che e' il conto che il
+      passo fa. Kind giusto e CAS che legge non bastano: conta l'esito.
+
+  - id: conic-canonical-mixed-term
+    statement: >-
+      La conica 2x^2 + 2xy + 2y^2 - 3 = 0 ha forma quadratica di autovalori 3 e
+      1, quindi in un riferimento ruotato la sua forma canonica e' 3X^2 + Y^2 - 3 = 0.
+    expected_kind: conic_canonical_form
+    expected_outcome: verified
+    why: >-
+      Termine misto non nullo, che nessun altro caso aveva: l'audit (D103) ha
+      trovato lo stesso campo `b` riempito una volta col coefficiente di xy e una
+      volta con la sua meta', l'entrata della matrice. Il prompt dice il primo;
+      con la meta' la conica e' un'altra e il CAS refuta un passo vero.
+
+  - id: plane-point-normal-substituted
+    statement: >-
+      L'equazione del piano passante per Q(2,-1,0) con normale n = (3,1,-2) e':
+      3(x - 2) + 1(y + 1) - 2(z - 0) = 0, cioe' 3x + y - 2z - 5 = 0.
+    expected_kind: plane_equation
+    expected_outcome: verified
+    why: >-
+      La forma in cui il modello scrive davvero un piano per punto e normale, con
+      la sostituzione per esteso. Sotto v18 passi cosi' sono stati formalizzati
+      col PUNTO come oggetto, che il CAS confronta con un piano e refuta (D107).
+
+  - id: plane-equivalent-signs
+    statement: >-
+      Il piano cercato e' -x + 4y - 2z + 5 = 0, o equivalentemente
+      x - 4y + 2z - 5 = 0.
+    expected_kind: plane_equation
+    expected_outcome: verified
+    why: >-
+      Due scritture dello stesso piano. Sotto v18 il termine noto e' stato
+      portato a destra senza cambiare segno, e i due piani sono diventati
+      paralleli e distinti: un passo vero refutato (D107).
+
+  - id: plane-multiplied-by-minus-one
+    earlier_steps:
+      - "L'equazione cartesiana del piano e' -x - 2y + z - 3 = 0."
+    statement: >-
+      Moltiplicando per -1 si ottiene la forma equivalente x + 2y - z + 3 = 0.
+    expected_kind: plane_equation
+    expected_outcome: verified
+    why: >-
+      L'oggetto viene dal passo precedente e il termine noto va a destra in
+      entrambi: lo stesso errore di segno di `plane-equivalent-signs`, con il
+      contesto in mezzo.
+
+  - id: parameter-determinant-vanishes
+    statement: >-
+      Il determinante vale h^2 - 4, che si annulla esattamente per h = 2 e
+      h = -2: per nessun altro valore di h la matrice e' singolare.
+    expected_kind: parameter_values
+    why: >-
+      La condizione e' gia' ridotta a un'espressione che si annulla, che e' cio'
+      che `vanishing` chiede; i due valori sono l'insieme completo.
+
+  - id: parameter-values-as-exceptions
+    statement: >-
+      Il determinante vale -(k-1)^2*(k+1), quindi la matrice A e' invertibile
+      per ogni valore reale di k tranne k = 1 e k = -1.
+    expected_kind: parameter_values
+    why: >-
+      La formulazione per ECCEZIONI, che e' come il libro scrive le conclusioni
+      e che la sezione base non mostra: l'esempio li' nomina i valori
+      direttamente («i valori cercati sono 0 e 3»). Le due dicono la stessa
+      cosa --- «invertibile tranne che in {1,-1}» e «il determinante si annulla
+      esattamente in {1,-1}» --- e il claim si scrive con gli operandi che
+      esistono gia'. Caso aggiunto dopo lo smoke del 2026-09-05, dove ogni passo
+      finale del set GAL e' stato declinato e la colonna CAS e' rimasta vuota.
+
+  - id: parameter-product-form
+    statement: >-
+      La condizione si riduce a h(h - 3) = 0, quindi i valori cercati sono
+      h = 0 e h = 3, e non ce ne sono altri.
+    expected_kind: parameter_values
+    why: >-
+      Stessa forma con la condizione gia' fattorizzata. Se il modello emettesse
+      un claim per valore invece di un insieme, meta' della risposta sarebbe
+      certificata come se fosse tutta (D57).
+
+  # -- nuovi controlli di rifiuto, sul territorio nuovo --------------------
+  # Nove kind in piu' sono nove modi in piu' di inventare un claim, e i controlli
+  # esistenti non li prendono: parlano tutti di matrici. Questi passi nominano
+  # rette, coniche e parametri SENZA dare le coordinate, che e' esattamente la
+  # forma in cui un modello e' tentato di inventarle.
+
+  - id: decline-skew-without-coordinates
+    statement: >-
+      Le due rette non si incontrano e non hanno la stessa direzione, quindi
+      sono sghembe.
+    expected_kind: null
+    why: >-
+      La conclusione e' del tipo giusto ma nessuna delle due rette e' data:
+      compilare il modulo qui vuol dire inventare due terne di coordinate.
+
+  - id: decline-conic-criterion
+    statement: >-
+      Una conica non degenere si classifica dal segno del determinante della
+      sottomatrice dei termini quadratici.
+    expected_kind: null
+    why: "Il criterio in generale, senza nessuna equazione: e' il richiamo di un teorema."
+
+  - id: decline-distance-method
+    statement: >-
+      Per la distanza fra il punto e il piano conviene usare la formula con il
+      valore assoluto invece di minimizzare la distanza al variare del punto.
+    expected_kind: null
+    why: Scelta di metodo, come `decline-method-choice` ma sul territorio geometrico.
+
+  - id: decline-unique-plane
+    statement: "Per tre punti non allineati passa uno e un solo piano."
+    expected_kind: null
+    why: >-
+      Enunciato quantificato su tutti i punti dello spazio. Nessun piano
+      particolare e' in gioco, quindi non c'e' `object` da riempire.
+
+  - id: decline-parameter-qualitative
+    statement: >-
+      Al variare di h il sistema cambia comportamento: per certi valori ammette
+      infinite soluzioni, per gli altri una sola.
+    expected_kind: null
+    why: >-
+      Dice CHE esiste una condizione e non quale. Senza un'espressione che si
+      annulla non c'e' `vanishing`, e l'insieme dei valori andrebbe inventato ---
+      il che, su un kind che afferma "questi e nessun altro", e' il modo peggiore
+      di sbagliare.
+
+  # -- multi-risposta sul territorio nuovo ---------------------------------
+
+  - id: multi-position-then-distance
+    statement: >-
+      Per le rette (0,0,0) + t(1,0,0) e (0,1,0) + s(1,0,0): sono parallele e
+      distinte, e la loro distanza vale 1.
+    n_sub_answers: 2
+    expected_kinds_by_sub_answer:
+      0: relative_position
+      1: distance_value
+    why: >-
+      Due kind candidati diversi in un passo solo: se l'ordine dichiarato regge
+      sui kind di valore ma non qui, la cosa va saputa prima di ammetterli.
+
+  - id: multi-conic-then-canonical
+    statement: >-
+      Per la conica 4x^2 + y^2 - 8x = 0: e' un'ellisse, e completando il
+      quadrato la sua forma canonica e' 4X^2 + Y^2 - 4 = 0.
+    n_sub_answers: 2
+    expected_kinds_by_sub_answer:
+      0: conic_classification
+      1: conic_canonical_form
+    why: >-
+      I due kind condividono l'operando `coefficients` con significati diversi,
+      che e' il caso in cui uno scambio di indici passa piu' facilmente inosservato.
+
+  # == BLOCCO CANDIDATO: sottospazi, applicazioni lineari, struttura euclidea ==
+  # Gli ultimi quindici tipi. Girano SOLO con `--candidates subspaces`.
+  #
+  # Due casi per tipo, e dove il tipo ha due letture opposte (vero/falso, base
+  # contro generatori) i due casi ne prendono una ciascuna: un tipo misurato
+  # solo sul suo caso facile non e' misurato.
+
+  - id: basis-of-a-plane
+    statement: >-
+      I vettori (1,0,0) e (0,1,0) sono indipendenti e generano il piano z = 0
+      di R^3, quindi ne sono una base.
+    expected_kind: basis
+    why: "Base di un sottospazio dato come nucleo: afferma indipendenza, generazione e cardinalita' insieme."
+
+  - id: basis-of-a-kernel
+    statement: >-
+      Il nucleo della matrice di riga (1,1,1) in R^3 ha per base i vettori
+      (1,-1,0) e (1,0,-1).
+    expected_kind: basis
+    why: "Lo stesso kind con il sottospazio descritto come kernel invece che per span."
+
+  - id: spans-not-a-basis
+    statement: >-
+      I vettori (1,0), (0,1) e (1,1) generano tutto R^2, pur non essendo
+      indipendenti.
+    expected_kind: spans
+    why: >-
+      Il caso che distingue `spans` da `basis`: il passo afferma la generazione
+      e NEGA l'indipendenza, quindi un claim `basis` sarebbe falso.
+
+  - id: spans-an-image
+    statement: >-
+      I vettori (1,0,0) e (0,0,1) generano l'immagine della matrice di righe
+      (1,0), (0,0) e (0,1).
+    expected_kind: spans
+    why: "Generazione di un sottospazio descritto come immagine."
+
+  - id: independence-true
+    statement: "I vettori (1,2) e (2,1) non sono proporzionali, quindi sono linearmente indipendenti."
+    expected_kind: linear_independence
+    why: "Indipendenza affermata, con `truth` a true."
+
+  - id: independence-false
+    statement: "I vettori (1,2) e (2,4) sono proporzionali, quindi sono linearmente dipendenti."
+    expected_kind: linear_independence
+    why: "La stessa affermazione negata: `truth` a false, non un kind diverso."
+
+  - id: membership-in-a-span
+    statement: "Il vettore (2,2,0) e' il doppio di (1,1,0), quindi appartiene al sottospazio da esso generato."
+    expected_kind: membership
+    why: "Appartenenza a uno span esplicito."
+
+  - id: membership-in-a-kernel
+    statement: >-
+      Il vettore (1,-1,0) annulla la matrice di riga (1,1,1), quindi appartiene
+      al suo nucleo.
+    expected_kind: membership
+    why: "Appartenenza a un nucleo, che il sottospazio sa descrivere senza calcolarlo."
+
+  - id: subspace-equality-two-spans
+    statement: >-
+      Il sottospazio generato da (1,1,0) e (0,1,1) coincide con quello generato
+      da (1,0,-1) e (0,1,1).
+    expected_kind: subspace_equality
+    why: "Due sottospazi, nessuno dei quali e' la risposta: e' una relazione fra dati."
+
+  - id: subspace-equality-kernel-and-image
+    statement: >-
+      Il nucleo della matrice di riga (1,1) e l'immagine della matrice di
+      colonna (1,-1) sono lo stesso sottospazio di R^2.
+    expected_kind: subspace_equality
+    why: >-
+      Riscritto: la versione precedente diceva "il nucleo e' generato da
+      (1,-1)", che `spans` esprime altrettanto bene --- per un sottospazio
+      generato, "questi vettori lo generano" e "il loro span coincide con esso"
+      sono la stessa affermazione, quindi il caso aveva due risposte giuste e
+      contarne una come sbagliata misurava chi lo aveva scritto. Con un nucleo
+      da una parte e un'immagine dall'altra, nessuna delle due e' una lista di
+      vettori e solo `subspace_equality` puo' dirlo.
+
+  - id: invertibility-true
+    statement: >-
+      Il determinante della matrice di righe (1,2) e (3,4) vale -2, diverso da
+      zero, quindi la matrice e' invertibile.
+    expected_kind: invertibility
+    why: >-
+      Il passo nomina anche un determinante, quindi misura pure se il modello
+      formalizza CIO' CHE IL PASSO AFFERMA invece del calcolo intermedio.
+
+  - id: invertibility-false
+    statement: "La matrice di righe (1,2) e (2,4) ha le righe proporzionali, quindi non e' invertibile."
+    expected_kind: invertibility
+    why: "`truth` a false."
+
+  - id: diagonalisability-true
+    statement: >-
+      La matrice di righe (2,0) e (0,3) ha due autovalori distinti, quindi e'
+      diagonalizzabile.
+    expected_kind: diagonalisability
+    why: "Diagonalizzabilita' affermata su una matrice esplicita."
+
+  - id: diagonalisability-false
+    statement: >-
+      La matrice di righe (1,1) e (0,1) ha l'autovalore 1 con molteplicita'
+      algebrica 2 e geometrica 1, quindi non e' diagonalizzabile.
+    expected_kind: diagonalisability
+    why: "Il caso negativo, che e' quello che gli esercizi chiedono piu' spesso."
+
+  - id: eigenvector-single
+    statement: >-
+      Per la matrice di righe (3,0) e (0,5), il vettore (1,0) e' un autovettore
+      relativo all'autovalore 3.
+    expected_kind: eigenvectors
+    why: "`scalar` e' l'autovalore, non la risposta: la risposta sono i vettori."
+
+  - id: eigenspace-generator
+    statement: >-
+      Il vettore (1,0) soddisfa (A - 2I)v = 0 per la matrice A di righe (2,1) e
+      (0,2), quindi e' un autovettore di A relativo all'autovalore 2.
+    why: >-
+      Riscritto: la versione precedente diceva "l'autospazio e' generato da
+      (1,0)", che ha due formalizzazioni corrette --- `eigenvectors` e `spans`
+      del nucleo di A-2I --- e il modello sceglieva la seconda. Un caso con due
+      risposte giuste misura chi lo ha scritto.
+    expected_kind: eigenvectors
+
+  - id: char-poly-2x2
+    statement: "Il polinomio caratteristico della matrice di righe (2,0) e (0,3) e' x^2 - 5x + 6."
+    expected_kind: characteristic_polynomial
+    why: >-
+      Un polinomio in una variabile, che va DICHIARATA in `symbols`: e' il caso
+      in cui un simbolo non dichiarato fa scartare il claim.
+
+  - id: char-poly-swap
+    statement: "La matrice di righe (0,1) e (1,0) ha polinomio caratteristico t^2 - 1."
+    expected_kind: characteristic_polynomial
+    why: "Un'altra variabile, per vedere se il modello dichiara quella che usa."
+
+  - id: map-matrix-swapped-basis
+    statement: >-
+      L'applicazione identica di R^2, letta con base (0,1), (1,0) nel dominio e
+      base canonica nel codominio, ha matrice associata di righe (0,1) e (1,0).
+    expected_kind: linear_map_matrix
+    expected_outcome: verified
+    why: >-
+      Quattro operandi, e due sono basi. E' il kind con piu' modi di scambiare
+      le cose, quindi il caso e' scelto perche' lo scambio si veda.
+
+  - id: map-matrix-reflection
+    statement: >-
+      Lo scambio delle coordinate di R^2, letto nella base (1,1), (1,-1) sia
+      nel dominio sia nel codominio, ha matrice associata di righe (1,0) e
+      (0,-1).
+    expected_kind: linear_map_matrix
+    expected_outcome: verified
+    why: "Stessa base ai due lati, matrice affermata diversa da quella canonica."
+
+  - id: solution-set-consistent
+    statement: >-
+      Il sistema x + y = 2 ha (2,0) come soluzione particolare, e le soluzioni
+      del sistema omogeneo associato sono generate da (1,-1).
+    expected_kind: solution_set
+    why: "Una soluzione descritta come particolare piu' omogenea, che e' la forma del libro."
+
+  - id: solution-set-inconsistent
+    statement: "Il sistema formato da x + y = 1 e x + y = 2 e' incompatibile: non ha soluzioni."
+    expected_kind: solution_set
+    why: >-
+      Il caso in cui la risposta e' che non c'e' risposta. Un claim che
+      dichiarasse anche una soluzione sarebbe rifiutato dallo schema.
+
+  - id: norm-3-4
+    statement: "Il vettore (3,4) ha norma euclidea 5."
+    expected_kind: norm_value
+    why: "La `form` va data per esteso: il prodotto scalare standard non ha default."
+
+  - id: norm-sqrt3
+    statement: "La norma del vettore (1,1,1) vale sqrt(3)."
+    expected_kind: norm_value
+    why: "Uno scalare irrazionale, scritto in sintassi Python e non in LaTeX."
+
+  - id: inner-product-value
+    statement: "Il prodotto scalare standard fra (1,2) e (3,4) vale 1*3 + 2*4 = 11."
+    expected_kind: inner_product_value
+    why: "Due vettori e uno scalare: `vectors` ne prende esattamente due."
+
+  - id: inner-product-zero
+    statement: "I vettori (1,0,1) e (0,1,0) hanno prodotto scalare nullo."
+    expected_kind: inner_product_value
+    why: >-
+      Il passo afferma un VALORE (zero), non l'ortogonalita' come proprieta':
+      se il modello sceglie `orthogonal_set` afferma un'altra cosa.
+
+  - id: angle-right
+    statement: "L'angolo fra i vettori (1,0) e (0,1) e' pi/2."
+    expected_kind: angle_value
+    why: "Un angolo come scalare, in radianti e in sintassi Python."
+
+  - id: angle-45
+    statement: "I vettori (1,0) e (1,1) formano un angolo di pi/4."
+    expected_kind: angle_value
+    why: "Un valore non banale, che il CAS calcola con un arcocoseno."
+
+  - id: orthonormal-true
+    statement: "I vettori (1,0) e (0,1) sono ortogonali e di norma 1, quindi ortonormali."
+    expected_kind: orthogonal_set
+    why: "`truth` significa ORTONORMALE, ed e' il caso in cui vale true."
+
+  - id: orthogonal-not-orthonormal
+    statement: >-
+      I vettori (1,1) e (1,-1) sono ortogonali fra loro, ma hanno norma sqrt(2)
+      e quindi non sono ortonormali.
+    expected_kind: orthogonal_set
+    why: >-
+      Il caso che misura se il modello ha letto cosa significa `truth`: qui vale
+      false, e un true certificherebbe un'affermazione che il passo nega.
+
+  # -- controlli di rifiuto sul territorio nuovo --------------------------
+  - id: decline-basis-exists
+    statement: "Ogni spazio vettoriale di dimensione finita ammette una base."
+    expected_kind: null
+    why: "Enunciato su tutti gli spazi vettoriali: nessun vettore, nessun sottospazio."
+
+  - id: decline-diagonalisability-criterion
+    statement: >-
+      Una matrice quadrata di ordine n e' diagonalizzabile se e solo se la somma
+      delle molteplicita' geometriche dei suoi autovalori vale n.
+    expected_kind: null
+    why: "Il criterio in generale, su n arbitrario e senza nessuna matrice."
+
+  # -- blocco candidato `equation_solving` (D76) ---------------------------
+  # Il rischio dichiarato di questo tipo non e' che il modello non lo usi: e'
+  # che lo usi TROPPO. Un `equation_equivalence` su un passo che afferma
+  # un'identita' non e' un'astensione, e' un'altra asserzione certificata ---
+  # quindi i controlli qui sotto pesano quanto i casi positivi.
+  - id: solve-linear-one-unknown
+    statement: >-
+      Dall'equazione 8z = 88 segue, dividendo entrambi i membri per 8, che
+      z = 11.
+    expected_kind: equation_equivalence
+    why: >-
+      Il passo scrive DUE equazioni e afferma che la seconda ha le stesse
+      soluzioni della prima. Come identita' sarebbero entrambe false.
+
+  - id: solve-parameter-vanishing
+    statement: >-
+      Il determinante si annulla quando h^2 + 1 = 0, cioe' quando h^2 = -1.
+    expected_kind: equation_equivalence
+    why: >-
+      Le due equazioni hanno le stesse soluzioni. Formalizzato come identita'
+      questo passo fu REFUTATO nella corsa GAL del 2026-09-06, ed era corretto.
+
+  - id: equation-control-identity
+    statement: "Sviluppando il quadrato si ottiene (a + b)^2 = a^2 + 2*a*b + b^2."
+    expected_kind: equality
+    why: >-
+      CONTROLLO. E' un'identita', vera per ogni a e b: non c'e' nessuna incognita
+      da trovare e nessuna seconda equazione. Deve restare `equality`.
+
+  - id: equation-control-system
+    statement: >-
+      Dal sistema x + y = 3, x - y = 1 si ricava la soluzione x = 2, y = 1.
+    expected_kind: solution_set
+    why: >-
+      CONTROLLO. Due incognite: e' un sistema, e `solution_set` ne descrive la
+      struttura affine. `equation_equivalence` decide in UNA incognita sola.
+
+  - id: equation-control-single-equation
+    statement: "Imponendo la condizione di ortogonalita' si ottiene 2*k - 6 = 0."
+    expected_kind: null
+    why: >-
+      CONTROLLO DI RIFIUTO. Una sola equazione scritta: non c'e' una seconda da
+      confrontare, e inventarla costa piu' che declinare.
+
+  - id: decline-gram-schmidt
+    statement: >-
+      Applico il procedimento di Gram-Schmidt ai vettori dati per ottenere una
+      base ortogonale del sottospazio.
+    expected_kind: null
+    why: "Annuncio di metodo: nessun vettore esplicito e nessun risultato affermato."
+
+  - id: decline-rank-nullity-prose
+    statement: >-
+      Poiche' il rango vale 2 e lo spazio di partenza ha dimensione 3, per il
+      teorema della dimensione il nucleo ha dimensione 1.
+    expected_kind: null
+    why: >-
+      Afferma una dimensione ma non nomina la matrice, quindi il sottospazio
+      andrebbe inventato --- la stessa forma di `decline-conclusion-prose`.
+
+  # -- multi-risposta che attraversa i due sottoinsiemi ------------------
+  - id: multi-eigenvalues-then-diagonalisable
+    statement: >-
+      Per la matrice di righe (2,0) e (0,3): gli autovalori sono 2 e 3, ciascuno
+      con molteplicita' 1, e poiche' sono distinti la matrice e' diagonalizzabile.
+    n_sub_answers: 2
+    expected_kinds_by_sub_answer:
+      0: eigenvalues
+      1: diagonalisability
+    why: >-
+      Mescola un tipo gia' ammesso e uno candidato: se l'ordine dichiarato regge
+      dentro un blocco ma non attraverso il confine, va saputo prima di ammettere.

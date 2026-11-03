@@ -1,0 +1,119 @@
+# Retrieval-attribution cues --- Italian.
+#
+# WHAT THIS IS. The inventory of expressions that count as an explicit reference
+# to the course material. Retrieval attribution is the one alignment metric
+# detected automatically, and this file is what it detects with. It is versioned
+# and named in every score it produces (AlignmentScore.rubric_version) for the
+# reason D16 gives about the verifier's budgets: a cue list living in library
+# code becomes a hidden constant inside every number it produced.
+#
+# WHAT IT IS NOT, and this matters. These cues were written for this project.
+# They were NOT transcribed from the study this metric was once said to mirror
+# (schorcht2026onesize), and they never will be: that paper codes its citation
+# criterion by hand --- one of eleven indicators, scored 0/1 by trained human
+# raters against a written manual --- so there is no inventory in it to
+# transcribe. Its own figure is degenerate besides (>99% of 720 RAG solutions
+# carried a citation, quasi-perfect separation, no regression reported), and the
+# document it injects is a text of heuristics rather than a textbook. The
+# comparison with that study is qualitative by construction; see D37.
+#
+# `provenance: draft` therefore records an unfinished rename, NOT a wait on an
+# external document. `load_attribution_rule` refuses this file unless the caller
+# passes allow_draft=True, and the score keeps saying it is a draft score.
+#
+# WHAT IS DELIBERATELY NOT A CUE (reviewed against the corpus, 2026-08-19, D37).
+# Bare recall markers ("ricordiamo che", 17 occurrences): they refer without
+# naming what they refer to, so a student cannot look anything up from one, and
+# a generator emits them with no retrieval at all --- a false positive credits
+# grounding never made, which is the one direction of error this metric may not
+# have. Cross-reference verbs ("si veda", "vedi", "cfr.", 4 occurrences): the
+# author's apparatus, and where a solution uses one it names its target, which
+# the location cues already catch.
+#
+# Language is declared, never guessed from the text. The GAL course is taught in
+# Italian; cues_en.yaml carries the English inventory for a run whose output is
+# English. A solution is scored against one rule, and which one is a property of
+# the run.
+#
+# Patterns are regular expressions. They are anchored at word boundaries and
+# matched case-insensitively by AttributionRule.compiled(), so no entry here
+# should carry \b or (?i) of its own. A number is written \d+, never \d: the
+# closing boundary sits after the match, so `\d` read "4" in "Teorema 4.2" and
+# nothing in "Proposizione 98", where no boundary follows the first digit
+# (0.1.1, 2026-10-04).
+
+version: "0.1.1-draft"
+provenance: draft
+language: it
+note: >
+  Written for this project. There is nothing to read off the baseline study: it
+  codes the same criterion by human raters, so no cue inventory exists there.
+  Reviewed against the corpus on 2026-08-19; the gaps it found are closed and
+  the exclusions are declared above. It stays a draft because the side that
+  matters more is unreviewed: no LLM backend exists, so nobody has seen how a
+  generated solution refers to this material. The provenance that ends the
+  draft is own_operationalisation, reached by reading generated prose --- not by
+  transcribing anything (D37).
+
+cues:
+  # --- the material as an object -------------------------------------------
+  - cue_id: it_libro
+    kind: source_pointer
+    pattern: "(?:il\\s+)?(?:libr[oi](?:\\s+di\\s+testo)?|test[oi]\\s+(?:del\\s+corso|di\\s+riferimento))"
+    note: >
+      libro / libri / libro di testo / testo del corso / testo di riferimento.
+      Le flessioni sono esplicite perche il confine di parola e applicato anche
+      in coda (D37). "testo" DA SOLO NON E' UN CUE, e lo era fino al 2026-09-14:
+      letto sulla prosa generata senza alcun retrieval, scattava su "non e'
+      definita nel testo" --- il testo del PROBLEMA --- in 4 item su 309, cioe'
+      accreditava un riferimento al materiale a soluzioni a cui nessun materiale
+      era stato dato. Il gemello inglese accettava gia' solo "textbook" e
+      "course book", non "text".
+  - cue_id: it_dispense
+    kind: source_pointer
+    pattern: "(?:le\\s+)?(?:dispense|note\\s+del\\s+corso|appunti\\s+del\\s+corso)"
+  - cue_id: it_materiale_corso
+    kind: source_pointer
+    pattern: "materiale\\s+del\\s+corso"
+  - cue_id: it_come_visto
+    kind: source_pointer
+    pattern: "come\\s+(?:visto|vist[oa])\\s+(?:a\\s+lezione|nel\\s+corso)"
+
+  # --- a named or numbered result ------------------------------------------
+  - cue_id: it_teorema_numerato
+    kind: named_result
+    pattern: "teorema\\s+\\d+"
+    note: "Teorema 4.2 --- a number, not a bare mention of the word"
+  - cue_id: it_teorema_intitolato
+    kind: named_result
+    pattern: "(?:teorema|lemma|corollario|proposizione)\\s+di\\s+[A-Z]\\w*(?!\\s*\\d)"
+    note: >
+      Teorema di Rouche-Capelli, Lemma di Steinitz. The alternation is not
+      decoration: with `teorema` alone this cue missed 6 of the 7 named
+      lemmas and corollaries in the corpus, while its English twin already
+      read `lemma of X` --- an inventory asymmetric between its own two
+      languages, which is a defect and not a choice. A named lemma is a
+      reference for exactly the reason a named theorem is.
+      `[A-Z]` rather than a Unicode letter class:
+      Python's `re` has no \p{L}, and an entry that used one would not compile
+      --- which the load-time validator catches, having caught exactly that
+      here. Left case-INsensitive on purpose, unlike its English twin: "teorema
+      di" is already a strong enough signal on its own, so requiring a capital
+      would only lose "teorema di rouche".
+  - cue_id: it_proposizione_numerata
+    kind: named_result
+    pattern: "(?:proposizione|corollario|lemma)\\s+\\d+"
+  - cue_id: it_definizione_numerata
+    kind: named_result
+    pattern: "definizione\\s+\\d+"
+
+  # --- a location in the material ------------------------------------------
+  - cue_id: it_capitolo
+    kind: location_pointer
+    pattern: "capitolo\\s+\\d+"
+  - cue_id: it_paragrafo
+    kind: location_pointer
+    pattern: "(?:paragrafo|sezione)\\s+\\d+"
+  - cue_id: it_esercizio_numerato
+    kind: location_pointer
+    pattern: "esercizio\\s+\\d+"

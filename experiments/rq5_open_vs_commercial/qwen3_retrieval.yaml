@@ -1,0 +1,175 @@
+# RQ5 --- OPEN DI LIVELLO ALTO, CON RETRIEVAL. Modello scelto (D131).
+#
+# Domanda (capitolo 1): in che misura grounding e verifica compensano il divario
+# di capacita' fra modelli open-weight e commerciali, ad architettura fissa.
+#
+# IL DISEGNO (D111, D131). Quattro generatori per due condizioni, otto file:
+#
+#                 senza retrieval                 con retrieval (cella D100)
+#   piccolo open  small_open_no_retrieval.yaml    small_open_retrieval.yaml
+#   Nemotron      nemotron_no_retrieval.yaml      nemotron_retrieval.yaml
+#   commerciale   commercial_no_retrieval.yaml    commercial_retrieval.yaml
+#   open alto     qwen3_no_retrieval.yaml         qwen3_retrieval.yaml
+#
+# "Compensare" confronta due divari --- senza e con gli strati --- quindi ogni
+# modello corre in entrambe le condizioni. Nella pipeline fissa la verifica
+# RILEVA e non corregge: nessun ciclo verifica-e-rigenera, che e' RQ2.
+#
+# GLI OTTO FILE DIFFERISCONO IN DUE PUNTI SOLI, e `tests/test_rq5_arms.py` lo
+# controlla: `llm_backend` (il generatore) fra i modelli, i blocchi di retrieval
+# ed `extras` fra le condizioni. Tutto il resto, giudice compreso, e' identico.
+#
+# SI LANCIA CON scripts/rq1_downstream.py, che legge la cella da `extras` e
+# rifiuta flag diversi (`refuse_cell`):
+#   --config <questo file> --size 2048 --k 20 --context-characters 28000 \
+#   --reformulations results/reformulations/retrieval_v2_query_reformulation/d12f7678067d/reformulations.jsonl
+
+experiment_id: rq5_qwen3_retrieval
+
+research_question: rq5
+
+description: >-
+  RQ5, the top-tier open-weight generator (D131), with retrieval at a fixed position. Same judge, prompt, verifier and items as every
+  other RQ5 arm; correctness per stratum and per instrument, never aggregated
+  (D1).
+
+seed: 0
+
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+# --- retrieval: la cella di D100, identica nei tre bracci con retrieval -------
+# I blocchi sono quelli di `experiments/rq1_downstream/config.yaml`, la
+# condizione fixed size: il braccio che guida le metriche di retrieval a ogni
+# budget, scelto per quello e non per il downstream, dove nessun braccio si
+# separa (D100). Budget, cut-off, tetto e query sono flag dello script e stanno
+# in `extras.retrieval_cell`.
+
+extractor:
+  kind: latex
+  params:
+    encoding: iso-8859-1
+    role_map_name: exercise_book
+
+chunker:
+  kind: fixed_size
+  params:
+    chunk_size: 1000
+    overlap: 200
+    size_unit: characters
+
+embedding_model:
+  kind: sentence_transformers
+  params:
+    model_id: BAAI/bge-m3
+    revision: 5617a9f61b028005a4858fdac845db406aefb181
+    query_prefix: ""
+    document_prefix: ""
+    batch_size: 8
+
+retriever:
+  kind: exact_numpy
+  params:
+    top_k: 10
+    attach_chunks: true
+
+# --- il generatore: il solo blocco che differisce fra i modelli --------------
+llm_backend:
+  # Qwen3-235B-A22B-Instruct-2507 (D131): la variante che LinAlg-Bench misura
+  # nel livello alto (90% sui determinanti 5x5), senza ragionamento esplicito.
+  # Pesi FP8 ufficiali, perche' in BF16 non entra in quattro A100. Finestra
+  # 262.144 token dal config del modello: non tronca soluzioni che gli altri
+  # generatori completano.
+  #
+  # SERVITO SU UN SECONDO NODO dello stesso job (`hpc/rq5_two_node.sbatch`):
+  # il giudice occupa i quattro A100 del primo. `hpc/tcp_relay.py` lo espone qui,
+  # a un indirizzo fisso perche' il nome del nodo cambia a ogni job. Il server
+  # del secondo nodo ascolta sulla rete del cluster e chiede una chiave casuale
+  # che il job genera e non scrive: qui c'e' solo il nome della variabile.
+  # `--generation-config vllm` e' obbligatorio solo per Qwen (D112).
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8001/v1
+    model_id: Qwen/Qwen3-235B-A22B-Instruct-2507-FP8
+    # Revisione del Hub; precisione bfloat16, quella dei pesi pubblicati.
+    model_version: e156cb4efae43fbee1a1ab073f946a1377e6b969
+    api_key_env: RQ5_GENERATOR_API_KEY
+    # 600 e non 120 (D131): Llama ha perso item per timeout del server, e un
+    # modello tre volte piu' grande ne perderebbe di piu'.
+    timeout_s: 600.0
+    retries: 3
+
+# --- identico in tutti e sei i bracci ----------------------------------------
+validator_backend:
+  # IL GIUDICE FISSO (D111): Nemotron in ogni braccio, anche dove genera un altro
+  # modello. Nel braccio Nemotron giudica il proprio testo, e la tesi lo riporta
+  # come minaccia alla validita'; il CAS e' lo strumento primario, perche' e'
+  # l'unico indipendente da tutti i generatori.
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    model_version: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+    timeout_s: 120.0
+    retries: 3
+
+agent:
+  kind: prompted
+  params:
+    solve_prompt_path: prompts/generation/solve.yaml
+    # v17, BYTE PER BYTE il prompt di `rq3_gal_final` e delle corse downstream
+    # (stesso sha256): v18 peggiora il piano (D106), v19 si e' fermato alla sua
+    # soglia (D107). La sonda di emissione si rifa' per ogni generatore con
+    # questo file, `--repeat 3` (D48).
+    formalise_prompt_path: prompts/generation/formalise_v17.yaml
+    allow_draft_prompts: true
+    temperature: 0.0
+    max_output_tokens: 16384
+    json_mode: true
+    formalise: true
+    # 60 e non 20 (D132): nelle prime run Llama e Qwen scrivevano oltre venti
+    # passi fino a quattro soluzioni su dieci, e il tetto le rifiutava come
+    # fallimenti. Il prompt non cambia (chiede sempre da 1 a 20 passi): si sposta
+    # solo il rifiuto. 60 lascia fuori 4 delle 123 soluzioni rifiutate di Qwen
+    # senza retrieval e 1 delle 109 con. GPT-5.2 e Nemotron restano a 20.
+    max_steps: 60
+
+verifier:
+  # I tre budget di D34, gli stessi di RQ3.
+  kind: sympy
+  params:
+    tolerance: null
+    seconds: 10.0
+    max_entries: 1024
+
+validator:
+  kind: rubric
+  params:
+    rubric_path: eval_sets/judge/rubric.yaml
+    allow_draft_rubric: true
+    temperature: 0.0
+    json_mode: true
+    max_output_tokens: 4096
+
+evaluation:
+  # Il set del corso, con la sua stratificazione firmata: gli stessi item di RQ3.
+  eval_sets: ['gal']
+  retrieval_k: [5]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  gal_items: eval_sets/gal/items.yaml
+  # La cella di D100. `scripts/rq1_downstream.py` rifiuta di partire con flag
+  # diversi, perche' i flag non entrano nel config hash.
+  retrieval_cell:
+    size: 2048
+    k: 20
+    context_characters: 28000
+    reformulations: results/reformulations/retrieval_v2_query_reformulation/d12f7678067d/reformulations.jsonl

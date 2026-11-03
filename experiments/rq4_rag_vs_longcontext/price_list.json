@@ -1,0 +1,9 @@
+{
+  "provider": "DeepInfra via OpenRouter (bf16 endpoint)",
+  "model": "nvidia/nemotron-3-super-120b-a12b",
+  "date": "2026-09-27",
+  "source": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3-super-120b-a12b/endpoints",
+  "currency": "USD",
+  "input_per_million": 0.085,
+  "output_per_million": 0.40
+}

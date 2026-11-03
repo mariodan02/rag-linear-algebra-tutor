@@ -1,0 +1,68 @@
+# The solver web app, a package of its own beside `linalg-rag`.
+#
+# It lives outside `src/` so that the root test suite and `scripts/verify_prose.py`
+# see exactly the code the thesis describes: the app imports the system and adds
+# nothing to it. Install the system first, then this:
+#
+#     pip install -e ".[dev,symbolic]"      # from the repository root
+#     pip install -e "./webapp[dev]"
+#     python -m pytest webapp               # from the repository root
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linalg-solver"
+version = "0.1.0"
+description = "The solver web app over linalg-rag: every step read by SymPy and by the LLM judge, never merged."
+requires-python = ">=3.11"
+# What the server needs: the page and the replay, and the relay to the node.
+# Nothing here builds the solver: that wants `linalg-rag[retrieval]` (torch), and
+# runs on the GPU node only (webapp/hpc/serve_nemotron.sbatch).
+dependencies = [
+    "linalg-rag[symbolic]",
+    "fastapi",
+    "uvicorn",
+    "httpx",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "mypy",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning"]
+pythonpath = ["backend", "../src", "tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+mypy_path = "backend:../src"
+files = ["backend"]
+explicit_package_bases = true
+
+# As in the root configuration, and for the same failure: numpy 2.5 writes its
+# stubs with PEP 695 `type` statements, which mypy refuses while targeting 3.11.
+[[tool.mypy.overrides]]
+module = "numpy.*"
+follow_imports = "skip"
+follow_imports_for_stubs = true
+
+# The root's rules, with this package known as first-party code.
+[tool.ruff]
+extend = "../pyproject.toml"
+src = ["backend", "tests", "../src"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "C901"]

@@ -1,0 +1,1045 @@
+# Stratificazione di verificabilita' del set GAL --- §2.7.3, per `items.yaml`.
+#
+# FIRMATA il 2026-09-04. `validated_by` e `validated_on` sono compilati e
+# `provenance` e' `author`, quindi `scripts/build_gal_evalset.py` copia strati e
+# firma dentro `items.yaml` e `evaluation/gal_evalset.py` accetta il set (D30).
+# Le tredici voci marcate per la revisione sono state lette una per una e ognuna
+# porta accanto l'argomento della propria scelta, marcato CONFERMATO.
+#
+# `provenance: author` e non `instructor`: gli strati li ha letti e firmati
+# l'autore della tesi. Se la docente li rivede, provenienza e firma cambiano
+# insieme --- non l'una senza l'altra, che e' la regola fissata da
+# `tests/test_shipped_strata.py`.
+#
+#
+# PERCHE' QUESTO FILE ESISTE INVECE DEI VALORI DENTRO `items.yaml`
+#
+# D49. `items.yaml` e' GENERATO. Uno stratum scritto a mano li' dentro e' uno
+# stratum che la ricostruzione successiva cancella, e il test che confronta una
+# ricostruzione byte per byte fallirebbe --- la guardia che esiste perche' questo
+# repository ha gia' spedito un artefatto piu' vecchio della sua fonte. Quindi
+# la stratificazione e' un INPUT, esattamente come `evaluation/strata.py` la
+# rende per i due benchmark, e la firma sta QUI: un solo posto dove una persona
+# firma.
+#
+#
+# PROVENIENZA
+#
+# PROPOSTA DA UN MODELLO LINGUISTICO che ha letto la sotto-domanda enunciata di
+# ogni item, e la soluzione svolta dove nessuna domanda era stata registrata.
+# Non derivata da una regola: niente e' stato dedotto dal topic, da
+# `invoked_labels` o da cio' che il CAS sa attualmente dispacciare.
+#
+# Quella proposta e' poi stata LETTA E FIRMATA da una persona, ed e' la firma a
+# renderla una curatela. La distinzione va tenuta: una proposta completa e una
+# curatela si somigliano nel file e valgono cose diverse.
+#
+#
+# LA DOMANDA A CUI RISPONDE OGNI VOCE --- E NON E' LA DOMANDA DI U-MATH
+#
+# Il set GAL non conserva NESSUNA risposta di riferimento. `gal_harness` non
+# chiama mai `verify_answer`: un item e' corretto quando le affermazioni del suo
+# passo finale sono VERE della matematica, controllate contro gli oggetti del
+# problema stesso (D15, D36). Quindi "con un riferimento" di §2.7.3 qui si legge
+# come "contro qualcosa su cui il CAS possa certificarlo", che per questo set e'
+# il problema.
+#
+# Questo INVERTE una regola usata in `eval_sets/umath/strata.yaml`, e
+# l'inversione e' voluta. Li' "trovare una funzione razionale con questi
+# asintoti" e' PARTIALLY, perche' il controllo e' l'uguaglianza con una risposta
+# memorizzata e molte risposte sono corrette. Qui "trovare una base di V" e'
+# FULLY, perche' non si confronta con nessuna risposta memorizzata --- al CAS si
+# chiede se quei vettori SONO una base di V. Stesso criterio, due strumenti. Chi
+# confronta i due file senza questo paragrafo leggera' uno dei due come un bug.
+#
+#   fully_verifiable      la consegna e' un OGGETTO o un VALORE: una base, una
+#                         dimensione, un'inversa, una rappresentazione
+#                         cartesiana, un angolo, una distanza, l'insieme dei
+#                         valori di un parametro per cui qualcosa vale.
+#   partially_verifiable  la consegna e' un VERDETTO su una proprieta'
+#                         decidibile --- "dire se f e' iniettiva",
+#                         "classificare", "dire se r ed s sono sghembe" ---
+#                         eventualmente con un oggetto attaccato. §2.7.3 nomina
+#                         esattamente questo caso: il CAS certifica
+#                         l'affermazione formalizzata, non la prosa.
+#   not_verifiable        la consegna e' un ARGOMENTO: "dimostrare", "provare",
+#                         "spiegare perche'".
+#
+# Due regole decidono gli item misti, ed e' quello che rende riproducibile il
+# risultato:
+#
+#   1. LO STRATUM E' UNO PER ITEM e gli item misti prendono la parte PIU'
+#      DEBOLE --- la direzione della regola del peggior esito di D3, per la
+#      stessa ragione: un item di cui si puo' certificare la meta' non e' un
+#      item certificabile. "Dire se f e' diagonalizzabile e in tal caso
+#      calcolare P" e' PARTIALLY, non FULLY.
+#   2. "DIRE PER QUALI VALORI" E' FULLY, "DIRE SE" E' PARTIALLY. La prima
+#      consegna un insieme di valori del parametro; la seconda un verdetto. Le
+#      due si leggono quasi uguali e separano circa quaranta item --- si veda la
+#      voce all'indice 43, dove la conferma ha anche fatto emergere il difetto
+#      di grammatica chiuso da D57.
+#
+#
+# COSA E' ANNOTATO QUI SOTTO
+#
+# `# CONFERMATO` marca le tredici voci lette in revisione: i confini su cui vale
+# la pena non essere d'accordo, e le note storiche sui difetti del builder che
+# quelle voci hanno fatto emergere. `# NB` spiega una scelta che un lettore
+# successivo dovrebbe altrimenti ricavare da capo. Nessun testo dei problemi
+# compare qui: i testi degli item sono derivati dal libro e restano fuori da git
+# (D47), quindi ogni voce porta soltanto il proprio indice, il topic e il ragionamento.
+#
+# Il testo di un item si rilegge con `python scripts/gal_item.py <item_id>`, che
+# mette insieme lo stratum proposto col suo argomento, i metadati, l'enunciato e
+# la soluzione del libro.
+
+version: 1
+source_document: gal_libro_esercizi_2011
+provenance: author
+
+validated_by: mario
+validated_on: 2026-09-04
+
+strata:
+  # [  1] matrici_e_sistemi_lineari
+  gal-p001-a: fully_verifiable
+  # [  2] matrici_e_sistemi_lineari
+  gal-p001-b: fully_verifiable
+  # [  3] matrici_e_sistemi_lineari
+  gal-p001-c: fully_verifiable
+  # [  4] matrici_e_sistemi_lineari
+  gal-p002-a: fully_verifiable
+  # [  5] matrici_e_sistemi_lineari
+  gal-p002-b: fully_verifiable
+  # [  6] matrici_e_sistemi_lineari
+  gal-p002-c: partially_verifiable
+  # [  7] matrici_e_sistemi_lineari
+  gal-p002-d: partially_verifiable
+  # [  8] matrici_e_sistemi_lineari
+  gal-p002-e: fully_verifiable
+  # [  9] matrici_e_sistemi_lineari
+  # NB --- "discutere" chiede un verdetto caso per caso, quindi l'item porta
+  #       un'affermazione oltre alle soluzioni che calcola.
+  gal-p003-a: partially_verifiable
+  # [ 10] matrici_e_sistemi_lineari
+  gal-p003-b: fully_verifiable
+  # [ 11] matrici_e_sistemi_lineari
+  # NB --- "discutere" chiede un verdetto caso per caso, quindi l'item porta
+  #       un'affermazione oltre alle soluzioni che calcola.
+  gal-p004-a: partially_verifiable
+  # [ 12] matrici_e_sistemi_lineari
+  gal-p004-b: fully_verifiable
+  # [ 13] matrici_e_sistemi_lineari
+  # CONFERMATO 2026-09-03 --- DECISO il 2026-08-24, e si separa dai suoi tre
+  #           fratelli. Chiede un sistema di 2 equazioni in 4 incognite con
+  #           soluzione UNICA, che non puo' esistere: il rango e' al piu' 2 e
+  #           l'unicita' ne richiede 4. La soluzione del libro finisce con "un
+  #           sistema come quello richiesto non esiste". La consegna e' un
+  #           ARGOMENTO DI IMPOSSIBILITA' e nessun oggetto viene mai prodotto,
+  #           quindi questo e' NOT mentre a-b-c qui sotto sono PARTIALLY.
+  #           Leggere i quattro come un blocco --- cosa che la nota precedente
+  #           faceva --- ha sbagliato proprio questo: condividono il fraseggio,
+  #           non la consegna.
+  gal-p005-a: not_verifiable
+  # [ 14] matrici_e_sistemi_lineari
+  # CONFERMATO 2026-09-03 --- DECISO il 2026-08-24 come PARTIALLY. A
+  #           differenza dell'item all'indice 13, qui un sistema SI PUO'
+  #           costruire e il libro lo costruisce; la proprieta' che deve avere
+  #           (ranghi diversi, rango 1, rango 2) e' decidibile sull'oggetto
+  #           prodotto. Il problema chiude comunque chiedendo di giustificare
+  #           la risposta, e la giustificazione e' prosa --- quindi l'item
+  #           prende la parte piu' debole delle due, che e' la direzione di D3.
+  #           Il "se possibile" pesa di suo: la domanda e' un verdetto
+  #           sull'esistenza, e il sistema che il libro costruisce e' un
+  #           testimone fra infiniti, quindi cio' che un CAS puo' certificare
+  #           e' la proprieta', mai l'uguaglianza con una risposta
+  #           memorizzata.
+  gal-p005-b: partially_verifiable
+  # [ 15] matrici_e_sistemi_lineari
+  # CONFERMATO 2026-09-03 --- DECISO il 2026-08-24 come PARTIALLY. A
+  #           differenza dell'item all'indice 13, qui un sistema SI PUO'
+  #           costruire e il libro lo costruisce; la proprieta' che deve avere
+  #           (ranghi diversi, rango 1, rango 2) e' decidibile sull'oggetto
+  #           prodotto. Il problema chiude comunque chiedendo di giustificare
+  #           la risposta, e la giustificazione e' prosa --- quindi l'item
+  #           prende la parte piu' debole delle due, che e' la direzione di D3.
+  gal-p005-c: partially_verifiable
+  # [ 16] matrici_e_sistemi_lineari
+  # CONFERMATO 2026-09-03 --- DECISO il 2026-08-24 come PARTIALLY. A
+  #           differenza dell'item all'indice 13, qui un sistema SI PUO'
+  #           costruire e il libro lo costruisce; la proprieta' che deve avere
+  #           (ranghi diversi, rango 1, rango 2) e' decidibile sull'oggetto
+  #           prodotto. Il problema chiude comunque chiedendo di giustificare
+  #           la risposta, e la giustificazione e' prosa --- quindi l'item
+  #           prende la parte piu' debole delle due, che e' la direzione di D3.
+  gal-p005-d: partially_verifiable
+  # [ 17] matrici_e_sistemi_lineari
+  # CONFERMATO 2026-09-03 --- CORRETTO il 2026-08-24 dopo aver controllato il
+  #           libro. Era FULLY, letto dalla soluzione svolta che calcola
+  #           condizioni sul rango. Il problema in realta' chiede "Dire se i
+  #           seguenti sistemi hanno infinito^2 soluzioni, GIUSTIFICANDO la
+  #           risposta" --- un verdetto con un argomento richiesto, quindi
+  #           PARTIALLY per entrambe le regole insieme.
+  #           La nota qui aggiungeva che questo item e il successivo sono gli
+  #           unici due con has_stated_question: False, "e giustamente",
+  #           perche' le loro lettere stanno dentro un eqnarray come
+  #           \text{a)} invece che in una lista. La prima meta' era vera e la
+  #           conclusione no: il problema enuncia benissimo la sua domanda, e
+  #           le lettere sono dell'autrice esattamente come quelle di una
+  #           lista. Il builder legge quella grafia dal 2026-09-03 ed entrambi
+  #           gli item registrano ora has_stated_question: True. Lo STRATUM
+  #           non e' mai stato toccato.
+  gal-p006-a: partially_verifiable
+  # [ 18] matrici_e_sistemi_lineari
+  # CONFERMATO 2026-09-03 --- CORRETTO il 2026-08-24 dopo aver controllato il
+  #           libro. Era FULLY, letto dalla soluzione svolta che calcola
+  #           condizioni sul rango. Il problema in realta' chiede "Dire se i
+  #           seguenti sistemi hanno infinito^2 soluzioni, GIUSTIFICANDO la
+  #           risposta" --- un verdetto con un argomento richiesto, quindi
+  #           PARTIALLY per entrambe le regole insieme. Si veda l'item sopra
+  #           per la nota su has_stated_question che stava qui ed era
+  #           sbagliata.
+  gal-p006-b: partially_verifiable
+  # [ 19] matrici_e_sistemi_lineari
+  gal-p007-a: partially_verifiable
+  # [ 20] matrici_e_sistemi_lineari
+  gal-p007-b: partially_verifiable
+  # [ 21] spazi_vettoriali_ed_euclidei
+  gal-p008-a: fully_verifiable
+  # [ 22] spazi_vettoriali_ed_euclidei
+  gal-p008-b: partially_verifiable
+  # [ 23] spazi_vettoriali_ed_euclidei
+  gal-p009-a: fully_verifiable
+  # [ 24] spazi_vettoriali_ed_euclidei
+  gal-p009-b: fully_verifiable
+  # [ 25] spazi_vettoriali_ed_euclidei
+  # NB --- la premessa comune chiede se ciascuna formula definisca un
+  #       prodotto scalare, e in caso contrario un controesempio: un verdetto.
+  gal-p010-a: partially_verifiable
+  # [ 26] spazi_vettoriali_ed_euclidei
+  # NB --- la premessa comune chiede se ciascuna formula definisca un
+  #       prodotto scalare, e in caso contrario un controesempio: un verdetto.
+  gal-p010-b: partially_verifiable
+  # [ 27] spazi_vettoriali_ed_euclidei
+  # NB --- la premessa comune chiede se ciascuna formula definisca un
+  #       prodotto scalare, e in caso contrario un controesempio: un verdetto.
+  gal-p010-c: partially_verifiable
+  # [ 28] spazi_vettoriali_ed_euclidei
+  gal-p011-a: fully_verifiable
+  # [ 29] spazi_vettoriali_ed_euclidei
+  gal-p011-b: fully_verifiable
+  # [ 30] spazi_vettoriali_ed_euclidei
+  gal-p011-c: fully_verifiable
+  # [ 31] spazi_vettoriali_ed_euclidei
+  gal-p011-d: fully_verifiable
+  # [ 32] spazi_vettoriali_ed_euclidei
+  gal-p012-a: partially_verifiable
+  # [ 33] spazi_vettoriali_ed_euclidei
+  # NB --- la consegna e' un ARGOMENTO --- "dimostrare", "provare",
+  #       "spiegare" --- non un oggetto e non un verdetto. E' l'unica cosa che
+  #       qui finisce nello stratum NOT.
+  gal-p012-b: not_verifiable
+  # [ 34] spazi_vettoriali_ed_euclidei
+  gal-p013-a: partially_verifiable
+  # [ 35] spazi_vettoriali_ed_euclidei
+  gal-p013-b: fully_verifiable
+  # [ 36] spazi_vettoriali_ed_euclidei
+  gal-p014-a: partially_verifiable
+  # [ 37] spazi_vettoriali_ed_euclidei
+  gal-p014-b: fully_verifiable
+  # [ 38] spazi_vettoriali_ed_euclidei
+  gal-p014-c: partially_verifiable
+  # [ 39] spazi_vettoriali_ed_euclidei
+  gal-p015-a: fully_verifiable
+  # [ 40] spazi_vettoriali_ed_euclidei
+  # NB --- l'affermazione e' una decomposizione in somma diretta dell'intero
+  #       spazio --- decidibile da dimensioni e intersezione, e resta
+  #       un'affermazione.
+  gal-p015-b: partially_verifiable
+  # [ 41] spazi_vettoriali_ed_euclidei
+  gal-p016-a: fully_verifiable
+  # [ 42] spazi_vettoriali_ed_euclidei
+  gal-p016-b: fully_verifiable
+  # [ 43] spazi_vettoriali_ed_euclidei
+  # CONFERMATO 2026-09-03 --- DECISO il 2026-08-24, ed e' il confine su cui
+  #           questo file poggia di piu': circa quaranta item. "Dire PER QUALI
+  #           VALORI ..." resta FULLY; "dire SE ..." resta PARTIALLY. In
+  #           italiano suonano quasi uguali e le consegne sono diverse: la
+  #           prima e' l'INSIEME {k : P(k)}, un oggetto che il CAS calcola
+  #           risolvendo e sa controllare in entrambe le direzioni; la seconda
+  #           e' un verdetto.
+  #
+  #           L'OBIEZIONE, considerata e respinta: asserire quell'insieme
+  #           significa asserire un bicondizionale su un parametro, quindi
+  #           qualcosa di quantificato. Ma non e' la quantificazione che
+  #           §2.7.3 esclude, che e' un'affermazione su n ARBITRARIO --- qui
+  #           si risolve per un simbolo dentro una famiglia concreta
+  #           (dimensione 4 fissa, generatori scritti), che e' un insieme
+  #           semialgebrico e in linea di principio decidibile. E "questi e
+  #           nessun altro" non squalifica di per se': gli autovalori e
+  #           l'insieme delle soluzioni di un sistema hanno la stessa forma e
+  #           sono FULLY, perche' il CAS calcola la risposta per conto suo e
+  #           confronta gli insiemi.
+  #
+  #           Il criterio del file lo prevede gia' alla lettera, sotto FULLY:
+  #           "l'insieme dei valori di un parametro per cui qualcosa vale".
+  #
+  #           CIO' CHE LA CONFERMA HA FATTO EMERGERE, ed e' il motivo per cui
+  #           questa nota e' piu' lunga della decisione: la grammatica dei
+  #           claim non sapeva ESPRIMERE questa risposta. L'unica
+  #           formalizzazione possibile era sostituire ogni valore trovato e
+  #           affermarlo a parte --- claim veri, nessuno dei quali dice "e
+  #           nessun altro valore". Chi trovava una radice su due sarebbe
+  #           stato certificato sul suo unico claim vero. Difetto latente e
+  #           non vivo (MEMBERSHIP e' fuori dal sottoinsieme di emissione di
+  #           D48, quindi oggi questi item si astengono), chiuso da D57 con
+  #           ClaimKind.PARAMETER_VALUES, che confronta INSIEMI e rifiuta una
+  #           risposta incompleta dicendo che e' incompleta.
+  #
+  #           Lo strato non cambia, e non doveva: era gia' corretto sotto il
+  #           criterio "in linea di principio". Quello che era sbagliato era
+  #           lo strumento, e sistemare lo strumento e' l'unica mossa che non
+  #           legge lo strato dai limiti dello strumento.
+  gal-p017-a: fully_verifiable
+  # [ 44] spazi_vettoriali_ed_euclidei
+  gal-p017-b: fully_verifiable
+  # [ 45] spazi_vettoriali_ed_euclidei
+  gal-p018-a: fully_verifiable
+  # [ 46] spazi_vettoriali_ed_euclidei
+  gal-p018-b: fully_verifiable
+  # [ 47] spazi_vettoriali_ed_euclidei
+  gal-p018-c: fully_verifiable
+  # [ 48] spazi_vettoriali_ed_euclidei
+  gal-p019-a: fully_verifiable
+  # [ 49] spazi_vettoriali_ed_euclidei
+  gal-p019-b: fully_verifiable
+  # [ 50] spazi_vettoriali_ed_euclidei
+  gal-p019-c: fully_verifiable
+  # [ 51] spazi_vettoriali_ed_euclidei
+  gal-p020-a: partially_verifiable
+  # [ 52] spazi_vettoriali_ed_euclidei
+  gal-p020-b: fully_verifiable
+  # [ 53] spazi_vettoriali_ed_euclidei
+  gal-p021-a: fully_verifiable
+  # [ 54] spazi_vettoriali_ed_euclidei
+  gal-p021-b: fully_verifiable
+  # [ 55] spazi_vettoriali_ed_euclidei
+  gal-p021-c: partially_verifiable
+  # [ 56] spazi_vettoriali_ed_euclidei
+  gal-p021-d: fully_verifiable
+  # [ 57] spazi_vettoriali_ed_euclidei
+  # NB --- l'affermazione e' una decomposizione in somma diretta dell'intero
+  #       spazio --- decidibile da dimensioni e intersezione, e resta
+  #       un'affermazione.
+  gal-p021-e: partially_verifiable
+  # [ 58] spazi_vettoriali_ed_euclidei
+  gal-p022-a: fully_verifiable
+  # [ 59] spazi_vettoriali_ed_euclidei
+  gal-p022-b: fully_verifiable
+  # [ 60] spazi_vettoriali_ed_euclidei
+  gal-p022-c: fully_verifiable
+  # [ 61] spazi_vettoriali_ed_euclidei
+  # NB --- l'affermazione e' una decomposizione in somma diretta dell'intero
+  #       spazio --- decidibile da dimensioni e intersezione, e resta
+  #       un'affermazione.
+  gal-p022-d: partially_verifiable
+  # [ 62] spazi_vettoriali_ed_euclidei
+  gal-p023-a: fully_verifiable
+  # [ 63] spazi_vettoriali_ed_euclidei
+  gal-p023-b: fully_verifiable
+  # [ 64] spazi_vettoriali_ed_euclidei
+  gal-p023-c: partially_verifiable
+  # [ 65] spazi_vettoriali_ed_euclidei
+  gal-p024-a: fully_verifiable
+  # [ 66] spazi_vettoriali_ed_euclidei
+  gal-p024-b: partially_verifiable
+  # [ 67] spazi_vettoriali_ed_euclidei
+  gal-p024-c: fully_verifiable
+  # [ 68] spazi_vettoriali_ed_euclidei
+  gal-p025-a: fully_verifiable
+  # [ 69] spazi_vettoriali_ed_euclidei
+  gal-p025-b: fully_verifiable
+  # [ 70] spazi_vettoriali_ed_euclidei
+  gal-p026-a: partially_verifiable
+  # [ 71] spazi_vettoriali_ed_euclidei
+  gal-p026-b: fully_verifiable
+  # [ 72] spazi_vettoriali_ed_euclidei
+  gal-p027-a: fully_verifiable
+  # [ 73] spazi_vettoriali_ed_euclidei
+  gal-p027-b: fully_verifiable
+  # [ 74] spazi_vettoriali_ed_euclidei
+  gal-p028-a: partially_verifiable
+  # [ 75] spazi_vettoriali_ed_euclidei
+  gal-p028-b: fully_verifiable
+  # [ 76] spazi_vettoriali_ed_euclidei
+  gal-p028-c: fully_verifiable
+  # [ 77] spazi_vettoriali_ed_euclidei
+  gal-p028-d: fully_verifiable
+  # [ 78] spazi_vettoriali_ed_euclidei
+  gal-p029-a: fully_verifiable
+  # [ 79] spazi_vettoriali_ed_euclidei
+  gal-p029-b: fully_verifiable
+  # [ 80] spazi_vettoriali_ed_euclidei
+  gal-p029-c: fully_verifiable
+  # [ 81] spazi_vettoriali_ed_euclidei
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p030-a: fully_verifiable
+  # [ 82] spazi_vettoriali_ed_euclidei
+  gal-p030-b: fully_verifiable
+  # [ 83] spazi_vettoriali_ed_euclidei
+  gal-p030-c: partially_verifiable
+  # [ 84] spazi_vettoriali_ed_euclidei
+  gal-p031-a: fully_verifiable
+  # [ 85] spazi_vettoriali_ed_euclidei
+  gal-p031-b: fully_verifiable
+  # [ 86] spazi_vettoriali_ed_euclidei
+  gal-p031-c: fully_verifiable
+  # [ 87] omomorfismi_e_diagonalizzazione
+  # CONFERMATO 2026-09-04 --- consegna: DUE OGGETTI. Un numero (la dimensione
+  #           di Im f) e un insieme di vettori (una base). Nessun verdetto,
+  #           niente da argomentare.
+  #
+  #           Il punto dove si esita: il testo chiede UNA base, non LA base, e
+  #           di basi ce ne sono infinite. Non e' un motivo per scendere a
+  #           PARTIALLY, ed e' l'inversione rispetto a eval_sets/umath che
+  #           l'intestazione di questo file descrive: qui non si confronta con
+  #           nessuna risposta memorizzata, il CAS chiede all'oggetto
+  #           consegnato "questi vettori SONO una base di Im f?" ---
+  #           indipendenza piu' generazione, contro il problema stesso
+  #           (ClaimKind.BASIS). Leggerlo al contrario sposterebbe il criterio
+  #           da COSA SI CONSEGNA a QUANTE RISPOSTE GIUSTE ESISTONO, che e' il
+  #           ragionamento respinto all'indice 227 sulle coniche, preso
+  #           dall'altro verso.
+  #
+  #           Nota storica sul file, non sullo strato: questo problema scrive
+  #           la sua lista di lettere DOPO \end{problem} invece che dentro ---
+  #           l'unico dei cento. Il builder non la vedeva e registrava
+  #           has_stated_question: False per tutti e tre gli item, cioe'
+  #           dichiarava che la fonte tace dove non tace. `trailing_questions`
+  #           ora la legge. Gli strati erano gia' giusti, letti dalle
+  #           soluzioni, e non sono cambiati.
+  gal-p032-a: fully_verifiable
+  # [ 88] omomorfismi_e_diagonalizzazione
+  # CONFERMATO 2026-09-04 --- consegna: UN VERDETTO piu' una computazione
+  #           condizionata a quel verdetto. "Dire se (-1,2,-1,0) appartiene a
+  #           Im f E IN TAL CASO calcolare le sue componenti": PARTIALLY per
+  #           la regola del pezzo debole, come l'item all'indice 14.
+  #
+  #           Qui c'e' una ragione in piu' che altrove non c'e': le componenti
+  #           sono chieste "rispetto alla base trovata al punto precedente",
+  #           che non e' unica. Quindi nemmeno la meta' computazionale ha una
+  #           risposta assoluta --- e' certificabile solo RELATIVAMENTE a
+  #           quello che la soluzione ha dichiarato all'indice 87. E' l'unico
+  #           dei tre che dipende dal proprio punto precedente.
+  #
+  #           Stessa markup della lista scritta dopo \end{problem} degli item
+  #           agli indici 87 e 89.
+  gal-p032-b: partially_verifiable
+  # [ 89] omomorfismi_e_diagonalizzazione
+  # CONFERMATO 2026-09-04 --- consegna: UN OGGETTO, e stavolta unico. Il testo
+  #           chiede la matrice rappresentativa rispetto a B e alla base
+  #           canonica di R^4, ed ENTRAMBE le basi sono scritte nell'enunciato
+  #           --- B = {(1,1,-1), (0,-2,1), (-1,2,-1)}. Fissate le basi la
+  #           matrice e' determinata: nessuna scelta, nessun verdetto.
+  #
+  #           E' il piu' netto dei tre, piu' netto anche dell'item all'indice
+  #           87, dove la base era libera e qui non c'e' margine.
+  #
+  #           Stessa nota storica dell'indice 87: la lista di lettere sta dopo
+  #           \end{problem}, il builder non la vedeva, `trailing_questions` ora
+  #           la legge. Lo strato non e' mai stato toccato.
+  gal-p032-c: fully_verifiable
+  # [ 90] omomorfismi_e_diagonalizzazione
+  gal-p033-a: fully_verifiable
+  # [ 91] omomorfismi_e_diagonalizzazione
+  gal-p033-b: partially_verifiable
+  # [ 92] omomorfismi_e_diagonalizzazione
+  gal-p033-c: partially_verifiable
+  # [ 93] omomorfismi_e_diagonalizzazione
+  gal-p034-a: partially_verifiable
+  # [ 94] omomorfismi_e_diagonalizzazione
+  gal-p034-b: fully_verifiable
+  # [ 95] omomorfismi_e_diagonalizzazione
+  gal-p034-c: partially_verifiable
+  # [ 96] omomorfismi_e_diagonalizzazione
+  gal-p034-d: fully_verifiable
+  # [ 97] omomorfismi_e_diagonalizzazione
+  gal-p035-a: partially_verifiable
+  # [ 98] omomorfismi_e_diagonalizzazione
+  gal-p035-b: fully_verifiable
+  # [ 99] omomorfismi_e_diagonalizzazione
+  gal-p035-c: fully_verifiable
+  # [100] omomorfismi_e_diagonalizzazione
+  gal-p036-a: partially_verifiable
+  # [101] omomorfismi_e_diagonalizzazione
+  gal-p036-b: partially_verifiable
+  # [102] omomorfismi_e_diagonalizzazione
+  gal-p036-c: partially_verifiable
+  # [103] omomorfismi_e_diagonalizzazione
+  gal-p036-d: fully_verifiable
+  # [104] omomorfismi_e_diagonalizzazione
+  gal-p036-e: fully_verifiable
+  # [105] omomorfismi_e_diagonalizzazione
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p037-a: fully_verifiable
+  # [106] omomorfismi_e_diagonalizzazione
+  gal-p037-b: fully_verifiable
+  # [107] omomorfismi_e_diagonalizzazione
+  gal-p037-c: fully_verifiable
+  # [108] omomorfismi_e_diagonalizzazione
+  gal-p038-a: fully_verifiable
+  # [109] omomorfismi_e_diagonalizzazione
+  gal-p038-b: fully_verifiable
+  # [110] omomorfismi_e_diagonalizzazione
+  gal-p038-c: fully_verifiable
+  # [111] omomorfismi_e_diagonalizzazione
+  gal-p038-d: fully_verifiable
+  # [112] omomorfismi_e_diagonalizzazione
+  gal-p039-a: fully_verifiable
+  # [113] omomorfismi_e_diagonalizzazione
+  gal-p039-b: fully_verifiable
+  # [114] omomorfismi_e_diagonalizzazione
+  gal-p039-c: fully_verifiable
+  # [115] omomorfismi_e_diagonalizzazione
+  gal-p040-a: fully_verifiable
+  # [116] omomorfismi_e_diagonalizzazione
+  gal-p040-b: fully_verifiable
+  # [117] omomorfismi_e_diagonalizzazione
+  gal-p040-c: partially_verifiable
+  # [118] omomorfismi_e_diagonalizzazione
+  gal-p041-a: fully_verifiable
+  # [119] omomorfismi_e_diagonalizzazione
+  gal-p041-b: fully_verifiable
+  # [120] omomorfismi_e_diagonalizzazione
+  gal-p041-c: fully_verifiable
+  # [121] omomorfismi_e_diagonalizzazione
+  gal-p042-a: fully_verifiable
+  # [122] omomorfismi_e_diagonalizzazione
+  gal-p042-b: fully_verifiable
+  # [123] omomorfismi_e_diagonalizzazione
+  gal-p042-c: fully_verifiable
+  # [124] omomorfismi_e_diagonalizzazione
+  gal-p043-a: fully_verifiable
+  # [125] omomorfismi_e_diagonalizzazione
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p043-b: fully_verifiable
+  # [126] omomorfismi_e_diagonalizzazione
+  gal-p043-c: fully_verifiable
+  # [127] omomorfismi_e_diagonalizzazione
+  gal-p044-a: fully_verifiable
+  # [128] omomorfismi_e_diagonalizzazione
+  gal-p044-b: fully_verifiable
+  # [129] omomorfismi_e_diagonalizzazione
+  gal-p044-c: fully_verifiable
+  # [130] omomorfismi_e_diagonalizzazione
+  gal-p045-a: fully_verifiable
+  # [131] omomorfismi_e_diagonalizzazione
+  gal-p045-b: fully_verifiable
+  # [132] omomorfismi_e_diagonalizzazione
+  gal-p045-c: fully_verifiable
+  # [133] omomorfismi_e_diagonalizzazione
+  gal-p046-a: fully_verifiable
+  # [134] omomorfismi_e_diagonalizzazione
+  gal-p046-b: fully_verifiable
+  # [135] omomorfismi_e_diagonalizzazione
+  # NB --- viene chiesto un oggetto anche se la domanda che lo circonda e'
+  #       una classificazione: ridurre una conica, o una matrice
+  #       diagonalizzante, e' un risultato calcolato.
+  gal-p047-a: fully_verifiable
+  # [136] omomorfismi_e_diagonalizzazione
+  gal-p047-b: partially_verifiable
+  # [137] omomorfismi_e_diagonalizzazione
+  gal-p047-c: fully_verifiable
+  # [138] omomorfismi_e_diagonalizzazione
+  gal-p048-a: fully_verifiable
+  # [139] omomorfismi_e_diagonalizzazione
+  gal-p048-b: partially_verifiable
+  # [140] omomorfismi_e_diagonalizzazione
+  gal-p048-c: partially_verifiable
+  # [141] omomorfismi_e_diagonalizzazione
+  gal-p048-d: partially_verifiable
+  # [142] omomorfismi_e_diagonalizzazione
+  gal-p049-a: partially_verifiable
+  # [143] omomorfismi_e_diagonalizzazione
+  gal-p049-b: partially_verifiable
+  # [144] omomorfismi_e_diagonalizzazione
+  gal-p049-c: partially_verifiable
+  # [145] omomorfismi_e_diagonalizzazione
+  gal-p049-d: partially_verifiable
+  # [146] omomorfismi_e_diagonalizzazione
+  gal-p049-e: partially_verifiable
+  # [147] omomorfismi_e_diagonalizzazione
+  # NB --- la consegna e' un ARGOMENTO --- "dimostrare", "provare",
+  #       "spiegare" --- non un oggetto e non un verdetto. E' l'unica cosa che
+  #       qui finisce nello stratum NOT.
+  gal-p050-a: not_verifiable
+  # [148] omomorfismi_e_diagonalizzazione
+  gal-p050-b: fully_verifiable
+  # [149] omomorfismi_e_diagonalizzazione
+  gal-p050-c: partially_verifiable
+  # [150] omomorfismi_e_diagonalizzazione
+  gal-p050-d: partially_verifiable
+  # [151] omomorfismi_e_diagonalizzazione
+  gal-p051-a: partially_verifiable
+  # [152] omomorfismi_e_diagonalizzazione
+  gal-p051-b: partially_verifiable
+  # [153] omomorfismi_e_diagonalizzazione
+  gal-p051-c: fully_verifiable
+  # [154] omomorfismi_e_diagonalizzazione
+  gal-p051-d: fully_verifiable
+  # [155] omomorfismi_e_diagonalizzazione
+  gal-p051-e: fully_verifiable
+  # [156] omomorfismi_e_diagonalizzazione
+  gal-p052-a: fully_verifiable
+  # [157] omomorfismi_e_diagonalizzazione
+  gal-p052-b: fully_verifiable
+  # [158] omomorfismi_e_diagonalizzazione
+  gal-p052-c: partially_verifiable
+  # [159] omomorfismi_e_diagonalizzazione
+  gal-p052-d: partially_verifiable
+  # [160] omomorfismi_e_diagonalizzazione
+  gal-p052-e: fully_verifiable
+  # [161] omomorfismi_e_diagonalizzazione
+  gal-p053-a: fully_verifiable
+  # [162] omomorfismi_e_diagonalizzazione
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p053-b: fully_verifiable
+  # [163] omomorfismi_e_diagonalizzazione
+  gal-p053-c: fully_verifiable
+  # [164] omomorfismi_e_diagonalizzazione
+  gal-p053-d: partially_verifiable
+  # [165] omomorfismi_e_diagonalizzazione
+  gal-p054-a: partially_verifiable
+  # [166] omomorfismi_e_diagonalizzazione
+  gal-p054-b: not_verifiable
+  # [167] omomorfismi_e_diagonalizzazione
+  gal-p054-c: partially_verifiable
+  # [168] omomorfismi_e_diagonalizzazione
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p055-a: fully_verifiable
+  # [169] omomorfismi_e_diagonalizzazione
+  gal-p055-b: fully_verifiable
+  # [170] omomorfismi_e_diagonalizzazione
+  gal-p055-c: partially_verifiable
+  # [171] omomorfismi_e_diagonalizzazione
+  gal-p056-a: fully_verifiable
+  # [172] omomorfismi_e_diagonalizzazione
+  gal-p056-b: partially_verifiable
+  # [173] omomorfismi_e_diagonalizzazione
+  gal-p056-c: partially_verifiable
+  # [174] omomorfismi_e_diagonalizzazione
+  gal-p056-d: partially_verifiable
+  # [175] omomorfismi_e_diagonalizzazione
+  gal-p057-a: fully_verifiable
+  # [176] omomorfismi_e_diagonalizzazione
+  gal-p057-b: partially_verifiable
+  # [177] omomorfismi_e_diagonalizzazione
+  gal-p057-c: partially_verifiable
+  # [178] omomorfismi_e_diagonalizzazione
+  # CONFERMATO 2026-09-04 --- misto: calcolare S (oggetto), "se e' il caso
+  #           mostrare che <S> != R^3" (affermazione), completare S a una base
+  #           (oggetto). Oggetti da entrambi i lati di un argomento.
+  #
+  #           Dove ci si ferma: c'e' un "mostrare che", e altrove in questo
+  #           file "mostrare / dimostrare / provare" porta a NOT. Qui no,
+  #           perche' cio' che va mostrato --- <S> != R^3 --- SI RIDUCE A UN
+  #           CONTROLLO DECIDIBILE: il CAS calcola il rango di S e lo confronta
+  #           con 3. E' alla lettera il caso che §2.7.3 chiama parzialmente
+  #           verificabile, "prose claims reducible to a decidable check". Un
+  #           NOT vero e' "dimostrare che per ogni n ...", dove non esiste
+  #           nessun controllo a cui ridurlo.
+  #
+  #           C'e' anche un "se e' il caso", cioe' un verdetto condizionale,
+  #           come all'indice 88.
+  gal-p057-d: partially_verifiable
+  # [179] omomorfismi_e_diagonalizzazione
+  gal-p057-e: fully_verifiable
+  # [180] omomorfismi_e_diagonalizzazione
+  gal-p057-f: partially_verifiable
+  # [181] omomorfismi_e_diagonalizzazione
+  gal-p058-a: partially_verifiable
+  # [182] omomorfismi_e_diagonalizzazione
+  gal-p058-b: fully_verifiable
+  # [183] omomorfismi_e_diagonalizzazione
+  gal-p058-c: partially_verifiable
+  # [184] omomorfismi_e_diagonalizzazione
+  gal-p058-d: fully_verifiable
+  # [185] omomorfismi_e_diagonalizzazione
+  gal-p058-e: partially_verifiable
+  # [186] omomorfismi_e_diagonalizzazione
+  # NB --- la consegna e' un ARGOMENTO --- "dimostrare", "provare",
+  #       "spiegare" --- non un oggetto e non un verdetto. E' l'unica cosa che
+  #       qui finisce nello stratum NOT.
+  gal-p059-a: not_verifiable
+  # [187] omomorfismi_e_diagonalizzazione
+  # NB --- la consegna e' un ARGOMENTO --- "dimostrare", "provare",
+  #       "spiegare" --- non un oggetto e non un verdetto. E' l'unica cosa che
+  #       qui finisce nello stratum NOT.
+  gal-p059-b: not_verifiable
+  # [188] omomorfismi_e_diagonalizzazione
+  gal-p059-c: partially_verifiable
+  # [189] omomorfismi_e_diagonalizzazione
+  gal-p060-a: fully_verifiable
+  # [190] omomorfismi_e_diagonalizzazione
+  gal-p060-b: partially_verifiable
+  # [191] omomorfismi_e_diagonalizzazione
+  # NB --- la consegna e' un ARGOMENTO --- "dimostrare", "provare",
+  #       "spiegare" --- non un oggetto e non un verdetto. E' l'unica cosa che
+  #       qui finisce nello stratum NOT.
+  gal-p060-c: not_verifiable
+  # [192] omomorfismi_e_diagonalizzazione
+  # NB --- l'affermazione e' una decomposizione in somma diretta dell'intero
+  #       spazio --- decidibile da dimensioni e intersezione, e resta
+  #       un'affermazione.
+  gal-p060-d: partially_verifiable
+  # [193] omomorfismi_e_diagonalizzazione
+  gal-p061-a: fully_verifiable
+  # [194] omomorfismi_e_diagonalizzazione
+  gal-p061-b: partially_verifiable
+  # [195] omomorfismi_e_diagonalizzazione
+  gal-p061-c: partially_verifiable
+  # [196] omomorfismi_e_diagonalizzazione
+  gal-p061-d: fully_verifiable
+  # [197] omomorfismi_e_diagonalizzazione
+  gal-p061-e: fully_verifiable
+  # [198] omomorfismi_e_diagonalizzazione
+  # NB --- la consegna e' un ARGOMENTO --- "dimostrare", "provare",
+  #       "spiegare" --- non un oggetto e non un verdetto. E' l'unica cosa che
+  #       qui finisce nello stratum NOT.
+  gal-p062-a: not_verifiable
+  # [199] omomorfismi_e_diagonalizzazione
+  gal-p062-b: fully_verifiable
+  # [200] omomorfismi_e_diagonalizzazione
+  gal-p062-c: partially_verifiable
+  # [201] omomorfismi_e_diagonalizzazione
+  gal-p062-d: fully_verifiable
+  # [202] omomorfismi_e_diagonalizzazione
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p063-a: fully_verifiable
+  # [203] omomorfismi_e_diagonalizzazione
+  gal-p063-b: partially_verifiable
+  # [204] omomorfismi_e_diagonalizzazione
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p063-c: fully_verifiable
+  # [205] il_piano_cartesiano_rette_e_coniche
+  gal-p064-a: partially_verifiable
+  # [206] il_piano_cartesiano_rette_e_coniche
+  gal-p064-b: partially_verifiable
+  # [207] il_piano_cartesiano_rette_e_coniche
+  gal-p064-c: fully_verifiable
+  # [208] il_piano_cartesiano_rette_e_coniche
+  gal-p065-a: fully_verifiable
+  # [209] il_piano_cartesiano_rette_e_coniche
+  gal-p065-b: fully_verifiable
+  # [210] il_piano_cartesiano_rette_e_coniche
+  gal-p065-c: partially_verifiable
+  # [211] il_piano_cartesiano_rette_e_coniche
+  gal-p066-a: partially_verifiable
+  # [212] il_piano_cartesiano_rette_e_coniche
+  gal-p066-b: fully_verifiable
+  # [213] il_piano_cartesiano_rette_e_coniche
+  gal-p066-c: fully_verifiable
+  # [214] il_piano_cartesiano_rette_e_coniche
+  gal-p067-a: fully_verifiable
+  # [215] il_piano_cartesiano_rette_e_coniche
+  gal-p067-b: fully_verifiable
+  # [216] il_piano_cartesiano_rette_e_coniche
+  gal-p067-c: fully_verifiable
+  # [217] il_piano_cartesiano_rette_e_coniche
+  gal-p067-d: fully_verifiable
+  # [218] il_piano_cartesiano_rette_e_coniche
+  gal-p068-a: fully_verifiable
+  # [219] il_piano_cartesiano_rette_e_coniche
+  gal-p068-b: fully_verifiable
+  # [220] il_piano_cartesiano_rette_e_coniche
+  gal-p068-c: partially_verifiable
+  # [221] il_piano_cartesiano_rette_e_coniche
+  gal-p069-a: fully_verifiable
+  # [222] il_piano_cartesiano_rette_e_coniche
+  gal-p069-b: fully_verifiable
+  # [223] il_piano_cartesiano_rette_e_coniche
+  gal-p069-c: fully_verifiable
+  # [224] il_piano_cartesiano_rette_e_coniche
+  gal-p069-d: fully_verifiable
+  # [225] il_piano_cartesiano_rette_e_coniche
+  gal-p070-a: fully_verifiable
+  # [226] il_piano_cartesiano_rette_e_coniche
+  gal-p070-b: partially_verifiable
+  # [227] il_piano_cartesiano_rette_e_coniche
+  # CONFERMATO 2026-09-03 --- vale per i sei item di classificazione delle
+  #           coniche. La motivazione precedente diceva che promuoverli a
+  #           FULLY "ordinerebbe le affermazioni per numero di esiti"; e' vero
+  #           ma e' l'argomento debole, e non e' quello che regge la scelta.
+  #
+  #           L'OBIEZIONE VA PRESA SUL SERIO, perche' qui e' piu' forte che
+  #           altrove. Non c'e' nessuna prosa intermedia da formalizzare:
+  #           ClaimKind.CONIC_CLASSIFICATION esiste, e classify_conic
+  #           (verification/geometry.py) implementa la procedura del libro
+  #           per intero, compreso lo split ellisse reale / immaginaria che
+  #           questo item usa. check_conic_type prende i sei coefficienti e
+  #           l'etichetta dichiarata e risponde VERIFIED o REFUTED sul claim
+  #           finale, direttamente. L'argomento usuale per PARTIALLY --- "il
+  #           CAS certifica la formalizzazione, non la prosa" --- su questo
+  #           item non morde.
+  #
+  #           E' PROPRIO PER QUESTO CHE RESTA PARTIALLY. Promuoverlo perche'
+  #           il CAS sa deciderlo significa leggere lo strato dalla tabella
+  #           delle capacita' del verificatore, che e' la derivazione che
+  #           evaluation/strata.py vieta per nome: la partizione si
+  #           muoverebbe con le prestazioni dello strumento, e aggiungere un
+  #           ClaimKind renderebbe il corpus "piu' verificabile" senza che
+  #           nulla sia cambiato ne' nella matematica ne' nel libro.
+  #
+  #           LA PROVA DI COERENZA. diagonalisability, invertibility,
+  #           linear_independence, point_incidence e relative_position sono
+  #           tutti ClaimKind, tutti decidibili dal CAS, e tutti PARTIALLY.
+  #           Sul terreno "il CAS ce la fa" andrebbero promossi anche loro, e
+  #           PARTIALLY si svuoterebbe.
+  #
+  #           IL CRITERIO E' UN ALTRO, ed e' sostanziale e non nominale:
+  #           oggetto/valore contro verdetto. "Ellisse reale" e' un'etichetta
+  #           presa da un insieme chiuso di sei, e un verdetto puo' essere
+  #           giusto per fortuna mentre un oggetto no. Chi azzecca la
+  #           categoria col ragionamento sbagliato riceve VERIFIED, e questa
+  #           tesi misura l'affidabilita' a livello di PASSO, non di risposta
+  #           finale: un VERIFIED che non certifica il ragionamento che l'ha
+  #           prodotto e' esattamente cio' che si vuole evitare.
+  #
+  #           Che il criterio sia gia' applicato bene lo mostra il file
+  #           stesso: dentro lo stesso gruppo, "classificare la conica" e'
+  #           PARTIALLY e "ridurla a forma canonica" e' FULLY --- si veda la
+  #           nota "viene chiesto un oggetto anche se la domanda che lo
+  #           circonda e' una classificazione", che ricorre agli indici 135,
+  #           231 e altri due. Promuovere la classificazione cancellerebbe quella
+  #           distinzione, che e' il punto in cui il criterio si vede
+  #           lavorare.
+  #
+  #           Resta allineato a U-MATH, dove "soluzione unica / infinite /
+  #           nessuna" e' PARTIALLY.
+  gal-p071-a: partially_verifiable
+  # [228] il_piano_cartesiano_rette_e_coniche
+  gal-p071-b: fully_verifiable
+  # [229] il_piano_cartesiano_rette_e_coniche
+  gal-p071-c: fully_verifiable
+  # [230] il_piano_cartesiano_rette_e_coniche
+  gal-p072-a: partially_verifiable
+  # [231] il_piano_cartesiano_rette_e_coniche
+  # NB --- viene chiesto un oggetto anche se la domanda che lo circonda e'
+  #       una classificazione: ridurre una conica, o una matrice
+  #       diagonalizzante, e' un risultato calcolato.
+  gal-p072-b: fully_verifiable
+  # [232] il_piano_cartesiano_rette_e_coniche
+  gal-p073-a: partially_verifiable
+  # [233] il_piano_cartesiano_rette_e_coniche
+  gal-p073-b: fully_verifiable
+  # [234] il_piano_cartesiano_rette_e_coniche
+  gal-p074-a: partially_verifiable
+  # [235] il_piano_cartesiano_rette_e_coniche
+  # NB --- viene chiesto un oggetto anche se la domanda che lo circonda e'
+  #       una classificazione: ridurre una conica, o una matrice
+  #       diagonalizzante, e' un risultato calcolato.
+  gal-p074-b: fully_verifiable
+  # [236] il_piano_cartesiano_rette_e_coniche
+  gal-p074-c: fully_verifiable
+  # [237] il_piano_cartesiano_rette_e_coniche
+  gal-p075-a: partially_verifiable
+  # [238] il_piano_cartesiano_rette_e_coniche
+  # NB --- viene chiesto un oggetto anche se la domanda che lo circonda e'
+  #       una classificazione: ridurre una conica, o una matrice
+  #       diagonalizzante, e' un risultato calcolato.
+  gal-p075-b: fully_verifiable
+  # [239] il_piano_cartesiano_rette_e_coniche
+  gal-p076-a: partially_verifiable
+  # [240] il_piano_cartesiano_rette_e_coniche
+  # NB --- viene chiesto un oggetto anche se la domanda che lo circonda e'
+  #       una classificazione: ridurre una conica, o una matrice
+  #       diagonalizzante, e' un risultato calcolato.
+  gal-p076-b: fully_verifiable
+  # [241] lo_spazio_cartesiano_rette_e_piani
+  gal-p077-a: fully_verifiable
+  # [242] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p077-b: fully_verifiable
+  # [243] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p077-c: fully_verifiable
+  # [244] lo_spazio_cartesiano_rette_e_piani
+  gal-p078-a: fully_verifiable
+  # [245] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p078-b: fully_verifiable
+  # [246] lo_spazio_cartesiano_rette_e_piani
+  gal-p078-c: fully_verifiable
+  # [247] lo_spazio_cartesiano_rette_e_piani
+  gal-p079-a: fully_verifiable
+  # [248] lo_spazio_cartesiano_rette_e_piani
+  gal-p079-b: fully_verifiable
+  # [249] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p079-c: fully_verifiable
+  # [250] lo_spazio_cartesiano_rette_e_piani
+  gal-p079-d: fully_verifiable
+  # [251] lo_spazio_cartesiano_rette_e_piani
+  # NB --- la consegna e' un ARGOMENTO --- "dimostrare", "provare",
+  #       "spiegare" --- non un oggetto e non un verdetto. E' l'unica cosa che
+  #       qui finisce nello stratum NOT.
+  gal-p080-a: not_verifiable
+  # [252] lo_spazio_cartesiano_rette_e_piani
+  gal-p080-b: partially_verifiable
+  # [253] lo_spazio_cartesiano_rette_e_piani
+  gal-p080-c: fully_verifiable
+  # [254] lo_spazio_cartesiano_rette_e_piani
+  gal-p081-a: fully_verifiable
+  # [255] lo_spazio_cartesiano_rette_e_piani
+  gal-p081-b: partially_verifiable
+  # [256] lo_spazio_cartesiano_rette_e_piani
+  gal-p082-a: fully_verifiable
+  # [257] lo_spazio_cartesiano_rette_e_piani
+  gal-p082-b: fully_verifiable
+  # [258] lo_spazio_cartesiano_rette_e_piani
+  gal-p082-c: fully_verifiable
+  # [259] lo_spazio_cartesiano_rette_e_piani
+  gal-p083-a: partially_verifiable
+  # [260] lo_spazio_cartesiano_rette_e_piani
+  gal-p083-b: fully_verifiable
+  # [261] lo_spazio_cartesiano_rette_e_piani
+  gal-p083-c: fully_verifiable
+  # [262] lo_spazio_cartesiano_rette_e_piani
+  gal-p084-a: fully_verifiable
+  # [263] lo_spazio_cartesiano_rette_e_piani
+  gal-p084-b: fully_verifiable
+  # [264] lo_spazio_cartesiano_rette_e_piani
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p085-a: fully_verifiable
+  # [265] lo_spazio_cartesiano_rette_e_piani
+  gal-p085-b: fully_verifiable
+  # [266] lo_spazio_cartesiano_rette_e_piani
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p086-a: fully_verifiable
+  # [267] lo_spazio_cartesiano_rette_e_piani
+  gal-p086-b: fully_verifiable
+  # [268] lo_spazio_cartesiano_rette_e_piani
+  gal-p087-a: fully_verifiable
+  # [269] lo_spazio_cartesiano_rette_e_piani
+  gal-p087-b: fully_verifiable
+  # [270] lo_spazio_cartesiano_rette_e_piani
+  gal-p088-a: partially_verifiable
+  # [271] lo_spazio_cartesiano_rette_e_piani
+  gal-p088-b: fully_verifiable
+  # [272] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p088-c: fully_verifiable
+  # [273] lo_spazio_cartesiano_rette_e_piani
+  gal-p088-d: fully_verifiable
+  # [274] lo_spazio_cartesiano_rette_e_piani
+  gal-p089-a: fully_verifiable
+  # [275] lo_spazio_cartesiano_rette_e_piani
+  gal-p089-b: fully_verifiable
+  # [276] lo_spazio_cartesiano_rette_e_piani
+  gal-p089-c: fully_verifiable
+  # [277] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p089-d: fully_verifiable
+  # [278] lo_spazio_cartesiano_rette_e_piani
+  # NB --- consegna un insieme di valori del parametro, non un verdetto ---
+  #       si veda l'item all'indice 43.
+  gal-p090-a: fully_verifiable
+  # [279] lo_spazio_cartesiano_rette_e_piani
+  gal-p090-b: fully_verifiable
+  # [280] lo_spazio_cartesiano_rette_e_piani
+  gal-p091-a: partially_verifiable
+  # [281] lo_spazio_cartesiano_rette_e_piani
+  gal-p091-b: partially_verifiable
+  # [282] lo_spazio_cartesiano_rette_e_piani
+  # CONFERMATO 2026-09-04 --- consegna: UN VERDETTO su una proprieta'
+  #           decidibile, "verificare se s e' parallelo a pi". Nessun oggetto
+  #           da consegnare. Il caso piu' semplice fra quelli marcati.
+  #
+  #           CORRETTA il 2026-08-24, e la correzione va letta perche'
+  #           riguarda questa nota stessa: una versione precedente affermava
+  #           che l'item non avesse testo e che il builder avesse scritto un
+  #           file vuoto. Entrambe false. Il vuoto era un artefatto di uno
+  #           script usa-e-getta che tagliava sull'ULTIMO \begin{description},
+  #           e questo problema ne ha due --- "Verificare se:" per a-c e
+  #           "Determinare:" per d-g. Lo strato era giusto per la ragione
+  #           sbagliata.
+  gal-p091-c: partially_verifiable
+  # [283] lo_spazio_cartesiano_rette_e_piani
+  gal-p091-d: fully_verifiable
+  # [284] lo_spazio_cartesiano_rette_e_piani
+  gal-p091-e: fully_verifiable
+  # [285] lo_spazio_cartesiano_rette_e_piani
+  gal-p091-f: fully_verifiable
+  # [286] lo_spazio_cartesiano_rette_e_piani
+  gal-p091-g: fully_verifiable
+  # [287] lo_spazio_cartesiano_rette_e_piani
+  gal-p092-a: partially_verifiable
+  # [288] lo_spazio_cartesiano_rette_e_piani
+  gal-p092-b: fully_verifiable
+  # [289] lo_spazio_cartesiano_rette_e_piani
+  gal-p092-c: fully_verifiable
+  # [290] lo_spazio_cartesiano_rette_e_piani
+  gal-p093-a: partially_verifiable
+  # [291] lo_spazio_cartesiano_rette_e_piani
+  gal-p093-b: fully_verifiable
+  # [292] lo_spazio_cartesiano_rette_e_piani
+  gal-p093-c: fully_verifiable
+  # [293] lo_spazio_cartesiano_rette_e_piani
+  gal-p094-a: partially_verifiable
+  # [294] lo_spazio_cartesiano_rette_e_piani
+  gal-p094-b: fully_verifiable
+  # [295] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p094-c: fully_verifiable
+  # [296] lo_spazio_cartesiano_rette_e_piani
+  # NB --- "se esiste" qualifica un oggetto che viene chiesto; la consegna e'
+  #       l'oggetto, quindi resta FULLY.
+  gal-p095-a: fully_verifiable
+  # [297] lo_spazio_cartesiano_rette_e_piani
+  gal-p095-b: partially_verifiable
+  # [298] lo_spazio_cartesiano_rette_e_piani
+  gal-p095-c: fully_verifiable
+  # [299] lo_spazio_cartesiano_rette_e_piani
+  gal-p096-a: fully_verifiable
+  # [300] lo_spazio_cartesiano_rette_e_piani
+  gal-p096-b: fully_verifiable
+  # [301] lo_spazio_cartesiano_rette_e_piani
+  gal-p096-c: partially_verifiable
+  # [302] lo_spazio_cartesiano_rette_e_piani
+  gal-p096-d: fully_verifiable
+  # [303] lo_spazio_cartesiano_rette_e_piani
+  gal-p097-a: fully_verifiable
+  # [304] lo_spazio_cartesiano_rette_e_piani
+  gal-p097-b: fully_verifiable
+  # [305] lo_spazio_cartesiano_rette_e_piani
+  gal-p097-c: fully_verifiable
+  # [306] lo_spazio_cartesiano_rette_e_piani
+  gal-p098-a: partially_verifiable
+  # [307] lo_spazio_cartesiano_rette_e_piani
+  gal-p098-b: fully_verifiable
+  # [308] lo_spazio_cartesiano_rette_e_piani
+  gal-p099-a: fully_verifiable
+  # [309] lo_spazio_cartesiano_rette_e_piani
+  gal-p099-b: fully_verifiable
+  # [310] lo_spazio_cartesiano_rette_e_piani
+  gal-p099-c: fully_verifiable
+  # [311] lo_spazio_cartesiano_rette_e_piani
+  gal-p100-a: fully_verifiable
+  # [312] lo_spazio_cartesiano_rette_e_piani
+  gal-p100-b: fully_verifiable

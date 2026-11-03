@@ -1,0 +1,147 @@
+# RETRIEVAL v2, braccio con le intestazioni (D97).
+#
+# NON E' UN BRACCIO DI RQ1. RQ1 ha risposto alla sua domanda e le sue tabelle non
+# si toccano: qui si prova ad ALZARE IL LIVELLO del retrieval, misurato con lo
+# stesso harness, gli stessi 287 item giudicati e le stesse metriche, cosi' che
+# il confronto con le righe di RQ1 sia diretto.
+#
+# Differisce dal braccio corrispondente di `experiments/rq1_chunking/` in UN SOLO
+# punto: `retriever.params.context_headers`. Il chunker, l'embedder, la query e i
+# giudizi sono identici, quindi una differenza nelle cifre e' attribuibile alle
+# intestazioni e a nient'altro.
+#
+# Cosa cambia davvero: il testo che viene VETTORIZZATO porta davanti il capitolo
+# e la sezione in cui il chunk comincia. Il chunk resta esattamente la fetta del
+# sorgente --- `Chunk.text` e' fissato da due test --- e il materiale mostrato a
+# chi legge non cambia. Il motivo sta in `retrieval/context_headers.py`: un
+# teorema nomina il proprio argomento una volta sola, nell'intestazione sopra di
+# se', e l'encoder vede solo il chunk.
+
+experiment_id: retrieval_v2_headers_unit_couples
+research_question: rq1
+description: >
+  Retrieval v2: structure-aware chunking, arm b with the chapter and section heading
+  prepended to the embedded text (context_headers). NOT one of RQ1's arms:
+  RQ1's comparison is closed and its tables are unchanged. Identical to
+  experiments/rq1_chunking/unit_couples.yaml except for that one retriever parameter,
+  so a difference in the figures is attributable to the headings alone.
+  (chunking strutturale, braccio B.)
+seed: 0
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+extractor:
+  # `latex`, not `passthrough`. This block used to read `passthrough`, whose own
+  # comment said "No RQ1 number may be produced through it": it assigns UNKNOWN
+  # at confidence 0.0 to everything, so a structure-aware arm would have had no
+  # structure to be aware of and D45's exclusion would have passed vacuously ---
+  # the baseline and the treatment would have differed in two things at once.
+  #
+  # Both GAL books are authored LaTeX, so roles are read from the markup at
+  # confidence 1.0 and the extraction-fidelity confound does not apply to them
+  # (thesis §3.1). The role map is named rather than spelled out because it is
+  # document-specific: `proof` is a WORKED_SOLUTION in the exercise book and a
+  # PROOF in the theory book, and the runner selects per document.
+  kind: latex
+  params:
+    encoding: iso-8859-1
+    role_map_name: exercise_book
+
+chunker:
+# The strategy, the evidence for it, and the reason this arm cannot fire on
+# the exercise book at all, are D56.
+  kind: unit_aware
+  params:
+    # Arm A's parameters, unchanged, plus the one rule under test.
+    max_characters: 1000
+    overlap: 200
+    preserve_couples: true
+    # Twice the budget. A theorem-proof couple runs a median of 750 and a
+    # maximum of 3,039 characters in the theory book, and the median over all 30
+    # of its couples is 1,038 --- so 2,000 honours 24 of them and severs the six
+    # that overrun, rather than emitting a chunk no encoder can read. An
+    # unbounded ceiling would make this arm measure truncation instead.
+    couple_ceiling: 2000
+    size_unit: characters
+
+embedding_model:
+  # BAAI/bge-m3, pinned. The choice was forced by a measurement rather than
+  # picked: this corpus runs 0.44 tokens per character, so at the severance
+  # grid's larger sizes a 512-token model truncates almost everything ---
+  #
+  #     chunk_size   chunks over 512 tokens
+  #        256                0.0%
+  #        512                0.0%
+  #       1024               11.7%
+  #       2048               98.1%
+  #       4096              100.0%
+  #
+  # and the truncation is ASYMMETRIC ACROSS ARMS, which is the confound D53
+  # names: the sweep would measure how much of each chunk survived tokenisation
+  # and report it as a finding about chunking. bge-m3 reads 8,192 tokens, and
+  # nothing in this corpus reaches that at any size on the grid (max observed
+  # 2,128). Multilingual, and the corpus is Italian.
+  #
+  # The prefixes are EMPTY on purpose, not omitted. The model card is explicit:
+  # "the BGE-M3 model no longer requires adding instructions to the queries",
+  # unlike the E5 family. They are stated rather than defaulted because a
+  # default would silently apply one family's convention to another's model.
+  #
+  # `revision` is the sha of the snapshot actually fetched on 2026-08-30, read
+  # off the local cache. A branch name is refused by the constructor: it would
+  # let the same config mean two different models six months apart, which is the
+  # reproducibility local embedding was chosen for.
+  kind: sentence_transformers
+  params:
+    model_id: BAAI/bge-m3
+    revision: 5617a9f61b028005a4858fdac845db406aefb181
+    query_prefix: ""
+    document_prefix: ""
+    batch_size: 8
+
+retriever:
+  # Exhaustive cosine search (D52). Exact rather than approximate on a validity
+  # argument, not a performance one: an ANN parameter changes *which* chunks come
+  # back, and which chunks come back is what this experiment measures.
+  kind: exact_numpy
+  params:
+    top_k: 10
+    # L'unica differenza con il braccio di RQ1. Sta nel config e non sulla riga
+    # di comando perche' cambia ogni vettore dell'indice: deve entrare
+    # nell'hash e nel manifest, e un interruttore da riga di comando si puo'
+    # dimenticare mentre il file dei risultati conserva il nome del braccio.
+    # Dichiarato qui, applicato da `scripts/rq1_retrieval.py`, che e' dove le
+    # unita' del documento esistono.
+    context_headers: true
+
+evaluation:
+  # Declared in eval_sets/<id>/eval_set.yaml, which says what the set is,
+  # what one scored row counts and which source it comes from. PLURAL: a run
+  # may score several sets and they are reported apart, never merged (D1).
+  eval_sets: ['gal']
+  retrieval_k: [1, 3, 5, 10]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  # Relevance judgements, derived from the exercise book's own citations (D55):
+  # the author's `\ref`s state which named result each solution uses, and those
+  # results are what a retriever ought to surface.
+  #
+  # Read the two caveats in the file's header before reporting anything from it.
+  # It is a PROXY --- a result used without being labelled is absent, so recall
+  # measured here is recall against the author's citations. And 25 of 312 items
+  # carry no judgement, for three different reasons; they are excluded from the
+  # sample rather than scored, because `precision_at_k` divides by k and would
+  # give each of them 0.0.
+  #
+  # Keyed on `unit_id`, never on `chunk_id`: a chunk id embeds chunk_size and
+  # overlap, so a judgement written for one arm would be meaningless in the
+  # others --- and comparing arms is the whole experiment.
+  relevance_judgements: eval_sets/gal/relevance.yaml

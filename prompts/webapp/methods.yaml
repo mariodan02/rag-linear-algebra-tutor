@@ -1,0 +1,58 @@
+# Quanti metodi e quali: li decide il modello, per ogni domanda, prima di risolvere.
+#
+# DELLA WEB APP, NON DELLE RUN. Nessuna run della tesi legge questo file. Con
+# `extras.webapp.methods: 1` la web app non lo apre e fa esattamente cio' che fa
+# il braccio di RQ2.
+#
+# COME SI USA (webapp/backend/linalg_solver/methods.py).
+#   1. `plan_system` + `plan_user`: una chiamata breve, in JSON, che elenca i metodi
+#      davvero diversi con cui vale la pena risolvere la domanda, da 1 a {cap}. Se
+#      la domanda chiede un metodo preciso, il piano contiene solo quello.
+#   2. Un metodo solo: la risoluzione normale, senza istruzioni in piu' (lo
+#      studente che ha scritto "con Cramer" l'ha gia' scritto nel testo).
+#   3. Piu' metodi: ognuno passa per lo stesso ciclo, la stessa verifica e lo
+#      stesso giudice, con `method_instruction` in coda al problema; il giudice
+#      legge il problema originale, la ricerca nel libro anche.
+#
+# Sostituisce prompts/webapp/another_method.yaml (2026-10-03), che chiedeva sempre
+# un secondo metodo "diverso": il numero lo fissava la configurazione, non
+# l'esercizio, e uno studente che chiedeva un metodo preciso ne riceveva due.
+#
+# Segnaposto --- `plan_system`: {cap}; `plan_user`: {problem};
+# `method_instruction`: {name}.
+#
+# PROVENANCE: draft. Scritto per l'interfaccia e mai misurato.
+#
+# v2 (2026-10-03), dalla prima prova con Nemotron sull'esercizio 1 a): il piano
+# proponeva come terzo metodo "il minore di ordine 3", che per una 3x3 e' il
+# determinante; e ogni metodo cominciava dal determinante, anche quello "per
+# riduzione a scalini", finendo per rispondere a un'altra parte dell'esercizio.
+
+version: 2
+provenance: draft
+language: en
+
+plan_system: |
+  You plan how a linear algebra exercise will be solved for a student.
+  List the genuinely different methods worth showing for it, from 1 to {cap}:
+  different tools or reasoning (for example row reduction and Rouche-Capelli,
+  determinant and minors, Cramer's rule, a definition against a theorem, direct
+  computation against the associated matrix), never the same procedure twice in
+  other words. Two methods that end in the same computation are one method: for a
+  square matrix, "the determinant" and "the minor of maximal order" are the same.
+  If only one sensible method exists, list one.
+  If the exercise asks for a specific method ("with Cramer's rule", "using the
+  determinant", "con il metodo di Gauss"), list that method only.
+  Name each method as an exercise book would, in English, in at most eight words.
+  Reply only with a JSON object of the form {{"methods": ["<name>", ...]}}.
+
+plan_user: |
+  Exercise:
+  {problem}
+
+method_instruction: |
+  ---
+  METHOD: solve this exercise using this method: {name}.
+  Your very first step must already belong to this method, and every step must
+  follow it: do not compute anything the method does not need (for instance, no
+  determinant in a row reduction). Answer only the question asked above.

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codifica</title>
+__KATEX_HEAD__
+<style>
+  :root {
+    --ground: #f5f6f8; --sheet: #fff; --ink: #1b2230; --muted: #5b6475; --rule: #d9dee6;
+    --accent: #2c6477; --accent-soft: #e6eff2; --ok: #2f7a4f; --warn: #9a5b12;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #12161d; --sheet: #1a2029; --ink: #e6e9ef; --muted: #a4acbb;
+      --rule: #2f3845; --accent: #7fb6c6; --accent-soft: #1f3239; --ok: #7fc79b; --warn: #d9a45c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--sheet);
+           border-bottom: 1px solid var(--rule); padding: 8px 16px;
+           display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .code { font: 600 16px ui-monospace, monospace; color: var(--accent); }
+  button { font: inherit; padding: 5px 12px; border: 1px solid var(--rule);
+           background: var(--sheet); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .bar { flex: 1 1 160px; height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; min-width: 120px; }
+  .bar div { height: 100%; background: var(--ok); width: 0; transition: width .2s; }
+  .muted { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px;
+         padding: 16px; max-width: 1500px; margin: 0 auto; align-items: start; }
+  @media (max-width: 950px) { main { grid-template-columns: minmax(0, 1fr); } }
+  section { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; }
+  #text { word-wrap: break-word; font-size: 14.5px; }
+  #text p { margin: 0 0 9px; white-space: pre-wrap; }
+  #text ol { margin: 0 0 9px; padding-left: 22px; }
+  #text li { margin: 0 0 7px; white-space: pre-wrap; }
+  #text .katex-display { margin: 8px 0; overflow-x: auto; overflow-y: hidden; }
+  #text .tex-error { color: var(--warn); }
+  #text b { color: var(--muted); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  #text details { margin: 6px 0; border-left: 3px solid var(--rule); padding-left: 10px; }
+  #text summary { cursor: pointer; color: var(--accent); }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em;
+       color: var(--muted); margin: 0 0 10px; }
+  .grid + .grid { margin-top: 20px; border-top: 1px solid var(--rule); padding-top: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 4px 6px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td.unit { white-space: nowrap; color: var(--muted); font-size: 13px; width: 86px; }
+  .crit { cursor: help; border-bottom: 1px dotted var(--muted); }
+  .choice { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .choice button { padding: 2px 9px; font-size: 13px; border-radius: 5px; }
+  .choice button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .choice button.no[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); }
+  tr.done td.unit { color: var(--ok); }
+  #help { background: var(--accent-soft); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; }
+  #help p { margin: 4px 0; }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--rule); border-bottom-width: 2px;
+        border-radius: 4px; padding: 0 4px; background: var(--ground); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Codifica</h1>
+  <span class="code" id="code">—</span>
+  <button id="prev">‹ indietro</button>
+  <button id="next">avanti ›</button>
+  <span class="muted" id="position"></span>
+  <div class="bar"><div id="progress"></div></div>
+  <span class="muted" id="count"></span>
+  <button id="download" class="primary">Scarica i tre CSV</button>
+</header>
+
+<main>
+  <section>
+    <div id="help">
+      <p><b>Alla cieca.</b> Non sai quale configurazione ha scritto la soluzione, e non
+      lo sapresti dalla pagina: non c'è. Giudica quello che leggi.</p>
+      <p><b>Passa il mouse</b> sul nome di un indicatore per la definizione e per cosa
+      <i>non</i> conta. <kbd>←</kbd> <kbd>→</kbd> cambiano soluzione; il lavoro si salva da solo.</p>
+    </div>
+    <h2>La soluzione</h2>
+    <div id="text"></div>
+  </section>
+  <section id="forms"></section>
+</main>
+
+<script>
+const DATA = __DATA__;
+// One save per page: the validation copy (D129) and the full sheet live side by
+// side, and a shared key would let one page read the boxes of the other.
+const KEY = "codifica-v1:" + location.pathname;
+
+const state = (() => {
+  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+})();
+// Le caselle già segnate nel CSV di partenza valgono come lavoro fatto: si
+// riprende da dove si era, anche su un'altra macchina, ricaricando i fogli.
+for (const solution of DATA.solutions) {
+  for (const sheet of ["didattica", "notazione", "fondatezza"]) {
+    solution[sheet].forEach((box, index) => {
+      const id = `${sheet}|${solution.code}|${index}`;
+      if (box.value && !(id in state)) state[id] = box.value;
+    });
+  }
+}
+
+let current = Math.max(0, DATA.solutions.findIndex(s => !isDone(s)));
+if (current === -1) current = 0;
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* finestra privata */ }
+}
+function boxesOf(solution) {
+  return ["didattica", "notazione", "fondatezza"].flatMap(sheet =>
+    solution[sheet].map((box, index) => ({ sheet, index, box })));
+}
+function isDone(solution) {
+  return boxesOf(solution).every(({ sheet, index }) => state[`${sheet}|${solution.code}|${index}`]);
+}
+function counts() {
+  let done = 0, total = 0;
+  for (const solution of DATA.solutions) {
+    for (const { sheet, index } of boxesOf(solution)) {
+      total += 1;
+      if (state[`${sheet}|${solution.code}|${index}`]) done += 1;
+    }
+  }
+  return { done, total };
+}
+
+function choice(id, values, labels) {
+  const wrap = document.createElement("div");
+  wrap.className = "choice";
+  values.forEach((value, i) => {
+    const button = document.createElement("button");
+    button.textContent = labels ? labels[i] : value.replace(/_/g, " ");
+    if (value === "0" || value.startsWith("non_") || value === "contraddetto") button.className = "no";
+    button.setAttribute("aria-pressed", state[id] === value ? "true" : "false");
+    button.onclick = () => {
+      // Ripremere la scelta già attiva la toglie: una casella segnata per sbaglio
+      // deve poter tornare vuota, altrimenti si corregge modificando il CSV a mano.
+      state[id] = state[id] === value ? "" : value;
+      if (!state[id]) delete state[id];
+      save(); render();
+    };
+    wrap.append(button);
+  });
+  return wrap;
+}
+
+function grid(title, solution, sheet, describe, values, labels) {
+  const rows = solution[sheet];
+  if (!rows.length) return null;
+  const block = document.createElement("div");
+  block.className = "grid";
+  const heading = document.createElement("h2");
+  const marked = rows.filter((_, i) => state[`${sheet}|${solution.code}|${i}`]).length;
+  heading.textContent = `${title} — ${marked}/${rows.length}`;
+  block.append(heading);
+  const table = document.createElement("table");
+  table.innerHTML = "<tr><th>Dove</th><th>Criterio</th><th>Giudizio</th></tr>";
+  rows.forEach((box, index) => {
+    const id = `${sheet}|${solution.code}|${index}`;
+    const tr = document.createElement("tr");
+    if (state[id]) tr.className = "done";
+    const unit = document.createElement("td");
+    unit.className = "unit";
+    unit.textContent = box.unit;
+    const criterion = document.createElement("td");
+    const name = document.createElement("span");
+    name.className = "crit";
+    name.textContent = box.criterion.replace(/_/g, " ");
+    const help = describe(box.criterion);
+    if (help) name.title = help;
+    criterion.append(name);
+    const cell = document.createElement("td");
+    cell.append(choice(id, values, labels));
+    tr.append(unit, criterion, cell);
+    table.append(tr);
+  });
+  block.append(table);
+  return block;
+}
+
+// Il blocco arriva come markdown del foglio. Si rende il poco che c'è ---
+// grassetti, paragrafi, l'elenco numerato dei passi --- e si lasciano intatti i
+// <details> dei brani, che restano richiudibili. Tutto il resto è testo: viene
+// dai libri e da un modello, e non deve poter diventare HTML.
+function escapeHtml(raw) {
+  return raw.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
+function markup(raw) {
+  return raw.split(/(<details>[\s\S]*?<\/details>)/).map(part => {
+    if (part.startsWith("<details>")) return part;      // già HTML, dal foglio
+    if (!part.trim()) return "";
+    return escapeHtml(part)
+      .split(/\n{2,}/)
+      .map(block => {
+        const trimmed = block.trim();
+        if (!trimmed) return "";
+        const bold = trimmed.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+        // I passi arrivano come "1. ...", uno per riga: diventano un elenco, così
+        // il numero del passo sta accanto alla casella che lo giudica.
+        if (/^\d+\.\s/.test(trimmed)) {
+          const items = bold.split(/\n(?=\d+\.\s)/)
+            .map(line => `<li>${line.replace(/^\d+\.\s/, "")}</li>`).join("");
+          return `<ol>${items}</ol>`;
+        }
+        return `<p>${bold}</p>`;
+      }).join("");
+  }).join("");
+}
+
+//: Gli ambienti che KaTeX non conosce, riscritti in quelli equivalenti che
+//: conosce. `eqnarray` è di LaTeX 2.09 e i due libri lo usano ancora.
+const ENVIRONMENTS = [
+  [/\\begin\{eqnarray\*?\}/g, "\\begin{aligned}"],
+  [/\\end\{eqnarray\*?\}/g, "\\end{aligned}"],
+];
+
+const DELIMITERS = [
+  { left: "$$", right: "$$", display: true },
+  { left: "\\[", right: "\\]", display: true },
+  { left: "\\begin{equation*}", right: "\\end{equation*}", display: true },
+  { left: "\\begin{equation}", right: "\\end{equation}", display: true },
+  { left: "\\begin{aligned}", right: "\\end{aligned}", display: true },
+  { left: "\\begin{align*}", right: "\\end{align*}", display: true },
+  { left: "\\begin{gather*}", right: "\\end{gather*}", display: true },
+  { left: "$", right: "$", display: false },
+];
+
+// Se KaTeX non c'è --- cartella spostata, file aperto altrove --- la pagina resta
+// usabile con le formule in sorgente: si codifica peggio, non si codifica a metà.
+function renderMath(root) {
+  if (typeof renderMathInElement !== "function") return;
+  for (const node of root.querySelectorAll("p, li, details")) {
+    for (const [pattern, replacement] of ENVIRONMENTS) {
+      if (pattern.test(node.innerHTML)) {
+        node.innerHTML = node.innerHTML.replace(pattern, replacement);
+      }
+    }
+  }
+  try {
+    renderMathInElement(root, {
+      delimiters: DELIMITERS,
+      // Una formula che KaTeX non sa leggere si mostra in sorgente, in arancione:
+      // è un pezzo di libro da leggere lo stesso, non un errore da nascondere.
+      throwOnError: false,
+      errorColor: "var(--warn)",
+      // `\func{Im}`: la macro di Scientific Word per un operatore con nome, che i
+      // due libri usano per l'immagine. Senza, ogni «Im f» esce in arancione.
+      macros: { "\\func": "\\operatorname{#1}" },
+      ignoredClasses: ["katex"],
+    });
+  } catch (error) {
+    console.warn("matematica non resa:", error);
+  }
+}
+
+function render() {
+  const solution = DATA.solutions[current];
+  document.getElementById("code").textContent = solution.code;
+  document.getElementById("position").textContent = `${current + 1} di ${DATA.solutions.length}`;
+  const { done, total } = counts();
+  document.getElementById("count").textContent = `${done} / ${total} caselle`;
+  document.getElementById("progress").style.width = `${total ? (100 * done) / total : 0}%`;
+
+  const text = document.getElementById("text");
+  text.innerHTML = markup(solution.text);
+  renderMath(text);
+
+  const forms = document.getElementById("forms");
+  forms.textContent = "";
+  const didactic = grid("Qualità didattica", solution, "didattica",
+    id => {
+      const entry = DATA.indicators[id];
+      return entry ? `${entry.definition}\n\nNON conta: ${entry.guidance}` : "";
+    }, ["1", "0"], ["presente", "assente"]);
+  const notation = grid("Conformità notazionale", solution, "notazione",
+    id => {
+      const entry = DATA.conventions[id];
+      return entry ? `${entry.convention}\n\n${entry.guidance}` : "";
+    }, DATA.notation_values);
+  const grounded = grid("Fondatezza sui brani", solution, "fondatezza",
+    () => "Rispetto ai brani qui accanto, non alla tua conoscenza: il passo è sostenuto, contraddetto, o non sostenuto perché i brani non ne parlano.",
+    DATA.groundedness_values);
+  [didactic, notation, grounded].filter(Boolean).forEach(block => forms.append(block));
+  window.scrollTo({ top: 0 });
+}
+
+function go(step) {
+  current = Math.min(DATA.solutions.length - 1, Math.max(0, current + step));
+  render();
+}
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.addEventListener("keydown", event => {
+  if (event.target.tagName === "BUTTON" && event.key === " ") return;
+  if (event.key === "ArrowLeft") go(-1);
+  if (event.key === "ArrowRight") go(1);
+});
+
+function csv(sheet) {
+  const columns = DATA.sheets[sheet].columns;
+  const lines = [columns.join(",")];
+  for (const solution of DATA.solutions) {
+    solution[sheet].forEach((box, index) => {
+      const value = state[`${sheet}|${solution.code}|${index}`] || "";
+      const row = columns.map(column => {
+        if (column === "blind_code") return solution.code;
+        if (column === "unit") return box.unit;
+        if (column === "indicator" || column === "criterion") return box.criterion;
+        if (column === "value") return value;
+        return box.note || "";
+      });
+      lines.push(row.map(cell => (/[",\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell)).join(","));
+    });
+  }
+  return lines.join("\n") + "\n";
+}
+
+document.getElementById("download").onclick = () => {
+  for (const sheet of ["didattica", "notazione", "fondatezza"]) {
+    if (!DATA.solutions.some(s => s[sheet].length)) continue;
+    const blob = new Blob([csv(sheet)], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = DATA.sheets[sheet].file;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+};
+
+// KaTeX si carica con `defer`, cioè DOPO questo script: disegnare subito
+// darebbe una pagina giusta con le formule in sorgente, e nessuno capirebbe
+// perché. Si disegna quando il documento è pronto, che è dopo di lui.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", render);
+} else {
+  render();
+}
+</script>
+</body>
+</html>

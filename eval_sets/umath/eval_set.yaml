@@ -1,0 +1,25 @@
+# U-MATH (algebra subset) --- what a run manifest records when it scores this (D51).
+#
+# Identification, not curation. The verifiability stratification beside this
+# file carries the signature and its own loader refuses it unsigned (D49); this
+# says which material was scored and how many rows that is.
+#
+# No checksum here on purpose: `data/MANIFEST.md` is the one place a digest
+# lives and `scripts/verify_manifest.py` is the one thing that checks it.
+# `sources` names the manifest's `document_id`.
+
+id: umath
+version: 1
+description: >-
+  The algebra subset of U-MATH, test split, restricted to the items answerable
+  from text. External benchmark: it says whether a finding holds beyond the GAL
+  course, never whether it holds within it.
+scored_unit: item
+n_scored_units: 150
+sources:
+  - umath_algebra_test
+stratification: eval_sets/umath/strata.yaml
+note: >-
+  180 items ship; the 30 carrying a figure are excluded at load
+  (`load_umath`, D8) because they are not answerable from text alone, and the
+  count is written into the run's summary rather than left here.

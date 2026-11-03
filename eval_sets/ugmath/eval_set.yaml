@@ -1,0 +1,32 @@
+# UGMathBench (Linear_algebra) --- what a run manifest records for this set (D51).
+#
+# READ THIS FIRST: THE TWO UNITS ARE DIFFERENT, AND SAYING SO IS THE POINT.
+#
+# The harness SOLVES one variant at a time --- one solution per `item_id:v{n}`,
+# 1,487 of them --- and REPORTS one row per item, 496 of them, because D9 says
+# the three variants are one item and `effective_accuracy` is a single figure
+# over all three. `scored_unit` is what a reported row counts, so it is `item`.
+#
+# It said `variant` / 1,488 until 2026-09-09, and that sentence is the reason
+# the definitive run wrote no correctness table at all: the stratification is
+# keyed per variant (rightly --- that is what gets solved), the report asks per
+# item, and nothing bridged them until `evaluation.strata.collapse_to_item`
+# (D86). The variant count is 1,487 and not 1,488 because one variant carries an
+# error message instead of a problem and no answers at all (D88).
+
+id: ugmath
+version: 1
+description: >-
+  The Linear_algebra configuration of UGMathBench, test split. Three randomised
+  variants per problem, scored separately: variant consistency is what makes the
+  set worth having (D22), and averaging the three away would remove it.
+scored_unit: item
+n_scored_units: 496
+sources:
+  - ugmathbench_linear_algebra_test
+stratification: eval_sets/ugmath/strata.yaml
+note: >-
+  498 items ship, 496 are scored: two are excluded at load
+  (`ugmath_exclusions`) because the benchmark provides no usable reference ---
+  one answers "No correct answer specified", the other decodes a cipher. The
+  run's summary records both with the reason.

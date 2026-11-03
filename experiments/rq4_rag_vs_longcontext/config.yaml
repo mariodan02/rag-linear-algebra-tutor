@@ -1,0 +1,138 @@
+# RQ4 --- IL BRACCIO LONG-CONTEXT.
+#
+# Domanda (capitolo 1): su un corpus didattico compatto e denso di notazione,
+# sotto quali condizioni strutturali e posizionali il long-context resta
+# competitivo con RAG, e a che costo in latenza e token.
+#
+# IL DISEGNO (D109, D110). Il corpus nel prompt, nessun retrieval:
+# - i due libri SENZA soluzioni svolte, le stesse regioni dell'indice (D45);
+# - prima la teoria, poi gli esercizi;
+# - quattro disposizioni, flag `--position` dello script: ordine dei libri; unita'
+#   citate dall'autore (D55) in testa, in mezzo, in coda. Si spostano le unita',
+#   non il loro capitolo. "In mezzo" = confine di unita' piu' vicino alla meta'
+#   in token; la domanda sta sempre dopo il corpus.
+#
+# QUESTO FILE E' IL BRACCIO NEMOTRON DI RQ5 SENZA RETRIEVAL
+# (`experiments/rq5_open_vs_commercial/nemotron_no_retrieval.yaml`) con il corpus
+# al posto di niente: stesso generatore, stessa revisione, stesso prompt v17,
+# stesso giudice fisso, stesso verificatore. Due sole differenze, dichiarate:
+# `extractor` (per estrarre il corpus) e il timeout del generatore (sotto).
+# Il braccio RAG e il controllo di RQ4 sono le corse Nemotron di RQ5,
+# `nemotron_retrieval.yaml` (cella di D100) e `nemotron_no_retrieval.yaml`,
+# lanciate allo stesso commit delle quattro disposizioni (D113).
+#
+# SI LANCIA CON:
+#   python scripts/rq4_long_context.py --config <questo file> --position book_order
+# e sul cluster con hpc/rq4_long_context.sbatch.
+#
+# Il costo si registra per item (Solution.prompt_tokens / completion_tokens /
+# latency_ms, colonne generator_* nei risultati). Il listino prezzi per la valuta
+# e' ancora aperto (DECISIONS.md, domande aperte §15).
+
+experiment_id: rq4_long_context
+
+research_question: rq4
+
+description: >-
+  RQ4, the long-context arm: both GAL books without worked solutions in the
+  prompt, theory first, in one of four arrangements; the same generator, prompt,
+  judge and verifier as RQ5's Nemotron arms. Correctness per stratum and per
+  instrument, never aggregated (D1).
+
+seed: 0
+
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+# --- il corpus ----------------------------------------------------------------
+extractor:
+  # `latex`: i ruoli si leggono dal markup, ed e' cio' che permette di togliere
+  # le soluzioni svolte (D45). La mappa per documento la sceglie `read_books`.
+  kind: latex
+  params:
+    encoding: iso-8859-1
+    role_map_name: exercise_book
+
+# --- il generatore ------------------------------------------------------------
+llm_backend:
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    model_version: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+    # 600 s e non i 120 di RQ5: la fase A qui porta ~176k token di prompt. La
+    # prova da 3 item (job 562834) ha misurato 28-35 s per item di generazione,
+    # quindi il margine e' ampio; il timeout decide solo se una chiamata
+    # fallisce, non cosa risponde.
+    timeout_s: 600.0
+    retries: 3
+
+# --- identico ai bracci RQ5 ---------------------------------------------------
+validator_backend:
+  # Il giudice fisso di D111. Non vede il corpus: valuta i passi.
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    model_version: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+    timeout_s: 120.0
+    retries: 3
+
+agent:
+  kind: prompted
+  params:
+    solve_prompt_path: prompts/generation/solve.yaml
+    formalise_prompt_path: prompts/generation/formalise_v17.yaml
+    allow_draft_prompts: true
+    temperature: 0.0
+    max_output_tokens: 16384
+    json_mode: true
+    formalise: true
+
+verifier:
+  kind: sympy
+  params:
+    tolerance: null
+    seconds: 10.0
+    max_entries: 1024
+
+validator:
+  kind: rubric
+  params:
+    rubric_path: eval_sets/judge/rubric.yaml
+    allow_draft_rubric: true
+    temperature: 0.0
+    json_mode: true
+    max_output_tokens: 4096
+
+evaluation:
+  eval_sets: ['gal']
+  retrieval_k: [5]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  gal_items: eval_sets/gal/items.yaml
+  # RITIRATA il 2026-09-15 la nota del 2026-09-07 che fissava una finestra da un
+  # milione di token (D109): partiva da una stima sbagliata e dal corpus con le
+  # soluzioni. Senza soluzioni, con il tokenizer del generatore, il corpus e'
+  # 175.649 token (scripts/rq4_corpus_tokens.py).
+  #
+  # La finestra di default che il config.json dello snapshot pinnato dichiara
+  # (max_position_embeddings 262144); la model card arriva a 1M solo con
+  # --max-model-len 1048576. Il numero sta qui e nel manifest, non in tesi (D40).
+  # Lo script rifiuta la cella come INAPPLICABILE se corpus + output + margine
+  # non ci stanno, invece di troncare.
+  long_context_window_tokens: 262144
+  tokenizer:
+    repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+    revision: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+  # Prima la teoria, poi gli esercizi (D110).
+  book_order: [gal_teoria_2002, gal_libro_esercizi_2011]
+  positions: [book_order, relevant_first, relevant_middle, relevant_last]

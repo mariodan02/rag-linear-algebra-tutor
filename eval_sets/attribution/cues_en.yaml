@@ -1,0 +1,92 @@
+# Retrieval-attribution cues --- English.
+#
+# The English counterpart of cues_it.yaml, for a run whose output is English
+# (the two external benchmarks are). Everything said in that file's header
+# applies here unchanged, including the one thing worth repeating:
+#
+# These cues were NOT transcribed from the study this metric was once said to
+# mirror (schorcht2026onesize), and cannot be: that paper codes its citation
+# criterion by hand, so no cue inventory exists in it. `provenance: draft`
+# records an unfinished rename rather than a wait on that paper (D37).
+# `load_attribution_rule` refuses the file unless the caller passes
+# allow_draft=True, and every score it produces says it is a draft score.
+#
+# WHAT IS DELIBERATELY NOT A CUE (D37): bare recall markers ("recall that",
+# "as we know") and bare cross-reference verbs ("see above", "cf."). Both refer
+# without naming what they refer to, so nothing can be looked up from them, and
+# a generator emits them with no retrieval at all. See cues_it.yaml for the
+# counts the corpus review produced.
+#
+# Patterns are anchored at word boundaries and matched case-insensitively by
+# AttributionRule.compiled(); no entry should carry \b or (?i) of its own.
+# A number is written \d+, never \d: the closing boundary sits after the
+# match, so `\d` read "4" in "Theorem 4.2" and nothing in "Theorem 12", where
+# no boundary follows the first digit (0.1.1, 2026-10-04).
+
+version: "0.1.1-draft"
+provenance: draft
+language: en
+note: >
+  Written for this project. There is nothing to read off the baseline study: it
+  codes the same criterion by human raters, so no cue inventory exists there.
+  Reviewed against the corpus on 2026-08-19; the gaps it found are closed and
+  the exclusions are declared above. It stays a draft because the side that
+  matters more is unreviewed: no LLM backend exists, so nobody has seen how a
+  generated solution refers to this material. The provenance that ends the
+  draft is own_operationalisation, reached by reading generated prose --- not by
+  transcribing anything (D37).
+
+cues:
+  # --- the material as an object -------------------------------------------
+  - cue_id: en_textbook
+    kind: source_pointer
+    pattern: "(?:the\\s+)?(?:textbooks?|course\\s+books?)"
+  - cue_id: en_lecture_notes
+    kind: source_pointer
+    pattern: "(?:the\\s+)?(?:lecture\\s+notes|course\\s+notes|class\\s+notes)"
+  - cue_id: en_course_material
+    kind: source_pointer
+    pattern: "course\\s+materials?"
+  - cue_id: en_as_seen_in_class
+    kind: source_pointer
+    pattern: "as\\s+(?:seen|shown|proved)\\s+in\\s+(?:class|the\\s+course|lectures)"
+
+  # --- a named or numbered result ------------------------------------------
+  - cue_id: en_theorem_numbered
+    kind: named_result
+    pattern: "theorem\\s+\\d+"
+    note: "Theorem 4.2 --- a number, not a bare mention of the word"
+  - cue_id: en_theorem_named
+    kind: named_result
+    pattern: "(?:theorem|lemma|corollary|proposition)\\s+of\\s+(?-i:[A-Z])\\w*|(?!(?:The|This|That|These|Those|Our|Its|Their|Such|Another|Both|Any|Each|Every|Some|One|No|An)\\b)(?-i:[A-Z])\\w+(?:-\\w+)?\\s+(?:theorem|lemma|corollary)(?!\\s*\\d)"
+    note: >
+      Rouche-Capelli theorem, theorem of Rouche, Steinitz lemma. The leading
+      negative lookahead excludes a capitalised function word: a proper name is
+      what makes this a reference, and without it the cue fired on "This lemma"
+      and "The theorem" --- sentence-initial forms a solution writes constantly,
+      each one crediting grounding never made. The result
+      words are kept in step with the Italian file: a named lemma is a
+      reference for the same reason a named theorem is, and the two
+      inventories differing on which results can be named was a defect.
+      Two things are load-bearing
+      here. `(?-i:[A-Z])` turns case-sensitivity back ON for the name only:
+      matching is IGNORECASE overall, which made a bare [A-Z] match lowercase
+      and fired this cue on "the theorem". And `(?!\\s*\\d)` keeps "By Theorem\n      4.2" out --- a theorem followed by a number is the numbered cue's job,
+      and counting it here would inflate the named-result kind.
+  - cue_id: en_proposition_numbered
+    kind: named_result
+    pattern: "(?:proposition|corollary|lemma)\\s+\\d+"
+  - cue_id: en_definition_numbered
+    kind: named_result
+    pattern: "definition\\s+\\d+"
+
+  # --- a location in the material ------------------------------------------
+  - cue_id: en_chapter
+    kind: location_pointer
+    pattern: "chapter\\s+\\d+"
+  - cue_id: en_section
+    kind: location_pointer
+    pattern: "(?:section|paragraph)\\s+\\d+"
+  - cue_id: en_exercise_numbered
+    kind: location_pointer
+    pattern: "exercise\\s+\\d+"

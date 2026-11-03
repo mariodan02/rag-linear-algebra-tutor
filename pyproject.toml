@@ -1,0 +1,229 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "linalg-rag"
+version = "0.1.0"
+description = "Retrieval-augmented generation for university-level Linear Algebra exercise resolution (GAL course)"
+readme = "README.md"
+requires-python = ">=3.11"
+# Covers src/ only. The thesis text is not released under it, and neither are
+# the evaluation datasets, which carry their own upstream licences (see
+# data/MANIFEST.md).
+license = { file = "LICENSE" }
+authors = [{ name = "Mario D'Aniello" }]
+
+# Core dependencies: only what the *scaffold* needs to import and run.
+# Everything stage-specific lives in an optional group so that, e.g., a machine
+# that only aggregates results does not need a CAS or an embedding stack.
+dependencies = [
+    "pydantic>=2",  # v2 API is assumed throughout (model_config, field_validator)
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Left unpinned, except ruff. The others rely on no version-specific
+    # behaviour. The FORMATTER does: `ruff format --check` compares files with
+    # what one version would write, and a new release changed five files while
+    # CI installed it silently --- red for days on the lint step, which also
+    # kept CI from ever reaching the prose check (STATO, 2026-09-19). Bump this
+    # deliberately, reformat in the same commit.
+    "pytest",
+    "ruff==0.16.8",
+    "mypy",
+    "types-PyYAML",
+    # Duplicated from `symbolic` on purpose. The verification tests exercise the
+    # leaf parser and the guards against real SymPy behaviour --- that symbols
+    # declared as matrices do not commute is the whole point, and a mock would
+    # assert our belief about SymPy rather than SymPy. So `[dev]` alone must be
+    # enough to run the suite. `symbolic` stays separate for the runtime case it
+    # documents: a machine that only aggregates results still needs no CAS.
+    "sympy",
+    # Same reason again: `seeding.py` seeds numpy when importable and
+    # `test_seeding.py` exercises that against real numpy, so without it a
+    # clean clone skips a test the docs count as passing.
+    "numpy",
+    # Duplicated from `pdf` for the same reason: the extractor tests build a PDF
+    # byte by byte and read it back, and a mock would assert our belief about
+    # pdfplumber rather than pdfplumber.
+    "pdfplumber",
+]
+
+symbolic = [
+    # SymPy is the reliability instrument for RQ3. Version matters for
+    # simplification behaviour (`simplify`, `nsimplify`, assumptions system):
+    # once the verifier is written, pin exactly and record the pin in the run
+    # manifest, because a SymPy upgrade can silently change an ABSTAINED into a
+    # VERIFIED and vice versa.
+    "sympy",
+]
+
+retrieval = [
+    # Both choices this list was held empty for are now made and argued (D52,
+    # D53), and this is what they cost.
+    #
+    # sentence-transformers, run locally rather than an API: the corpus is
+    # Italian so the model is multilingual either way; RQ1 re-embeds the whole
+    # corpus once per (chunking x model) cell, so per-call pricing would scale
+    # with the experimental design; and a pinned checkpoint returns the same
+    # vectors in six months, where a provider may deprecate one mid-experiment.
+    #
+    # numpy, for an exhaustive search rather than FAISS: an approximate index
+    # carries a parameter that changes *which* chunks come back, and which
+    # chunks come back is what RQ1 measures.
+    #
+    # STILL OPTIONAL, and that is load-bearing rather than tidy. Every import of
+    # both is lazy: the package imports, both registry kinds resolve, and the
+    # whole test suite passes on a machine with neither installed. The scripted
+    # embedder makes the entire path exercisable without them.
+    #
+    # PINNED EXACTLY, and the note above it used to say "pin this once a machine
+    # actually downloads a model". That happened on 2026-08-30
+    # (BAAI/bge-m3, revision 5617a9f6), so the condition is met.
+    #
+    # sentence-transformers is the SymPy case of this stack: the version changes
+    # the number. Pooling behaviour, normalisation defaults and tokenizer
+    # handling have all moved across minor releases, and each of them moves a
+    # ranking without moving a config. torch comes in transitively and its
+    # version is recorded per run by `seeding.set_global_seeds`.
+    "sentence-transformers==5.4.1",
+    # numpy is a floor, not a pin: the index uses a matrix product and a norm,
+    # whose results do not move across 2.x. Pinning it would inherit a
+    # constraint this repository does not need.
+    "numpy>=2",
+]
+
+# `pdf` is separate from `retrieval` on purpose, but not for the reason it used
+# to be: no extractor comparison is run (D29), so this is one backend rather than
+# the first of several. Extraction fidelity still confounds any source that
+# arrives only as rendered PDF, which is why `PdfExtractor` recovers no structure
+# instead of guessing at it.
+pdf = [
+    # `PdfExtractor` is a capability, not an experimental arm (D29): the GAL
+    # corpus is authored LaTeX and no research question compares extractors, so
+    # nothing here is a variable. Optional because a machine that only
+    # aggregates results should not need a PDF stack.
+    #
+    # pdfplumber and not PyMuPDF, and the reason is licensing rather than
+    # quality: PyMuPDF extracts better and is AGPL-3.0, while this repository is
+    # MIT and public, so importing it would put the combined work under
+    # obligations nobody chose. pdfplumber is MIT and pulls only pdfminer.six.
+    "pdfplumber",
+]
+
+# Downloading and preparing the external evaluation benchmarks. Separate from
+# the pipeline extras because a machine that only re-runs an evaluation over
+# already-prepared CSVs needs neither the Hub client nor pandas.
+data = [
+    "datasets",
+    "pandas",
+]
+
+# Note the weight this now carries: `retrieval` pulls sentence-transformers and
+# therefore torch, so `pip install .[all]` is no longer a light install. That is
+# correct --- `all` means all --- but a machine that only aggregates results
+# wants `[dev,symbolic]` instead.
+all = ["linalg-rag[dev,symbolic,retrieval,pdf,data]"]
+
+[project.scripts]
+linalg-rag-verify-manifest = "linalg_rag.corpus_manifest:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/linalg_rag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "W",    # warnings
+    "I",    # import order
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "PTH",  # use pathlib
+    "RUF",
+    # A ratchet, not a style rule. Seven of the fifteen defects found in the
+    # September audit were rules stated somewhere and enforced nowhere, and two
+    # of them had been sitting inside a function long enough that nobody read it
+    # any more. A threshold that is checked stops complexity coming back in
+    # silence; one that is only recommended does not.
+    "C901",
+]
+ignore = [
+    "B905",  # zip strict= : not always meaningful here
+]
+
+[tool.ruff.lint.mccabe]
+# 12, not 8. Eight is the usual advice and it flags nineteen functions here,
+# fifteen of them in `verification/`, where the branching is the mathematics.
+# A threshold that fires mostly on false positives gets switched off, so it is
+# set where every remaining hit is one worth arguing about.
+max-complexity = 12
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "C901"]
+# The four CAS checks above the threshold, exempted by file with the reason.
+# Each branch in them is a different mathematical case with a different correct
+# verdict --- a matrix that is square or not, a system consistent or not, an
+# eigenvalue with multiplicity or without --- so splitting them does not simplify
+# the decision, it scatters it across functions that must then be read together.
+# The exemption is per file and deliberate: if one of these files grows a
+# function whose complexity is *not* the mathematics, this comment is the thing
+# that was wrong, not the code.
+"src/linalg_rag/verification/eigen.py" = ["C901"]
+"src/linalg_rag/verification/orthogonality.py" = ["C901"]
+"src/linalg_rag/verification/reference.py" = ["C901"]
+"src/linalg_rag/verification/systems.py" = ["C901"]
+# `check` walks every marked figure in every prose file and decides, per marker,
+# whether it is verifiable here. Its branches are the outcomes a reader sees
+# (OK, MISMATCH, DICHIARATA, unavailable in this checkout), and folding them
+# would make the report harder to read than the function.
+"scripts/verify_prose.py" = ["C901"]
+# The checklist fixtures spell theorem names the way the course does, en dash
+# included, and the harvest test asserts on the dash variant it generates.
+# Flagging those as ambiguous would push the fixtures away from the notation they
+# exist to test, so it is allowed in these files' strings only --- prose
+# elsewhere still uses a plain hyphen.
+"tests/test_syllabus_checklist.py" = ["E501", "RUF001"]
+"tests/test_harvest_syllabus_draft.py" = ["E501", "RUF001"]
+"tests/test_latex_index.py" = ["E501", "RUF001"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+# Third-party stubs are incomplete for the scientific stack; do not let that
+# block type checking of our own code.
+ignore_missing_imports = true
+
+# Same principle, one step further, and forced by a real failure. numpy 2.5
+# writes its stubs with PEP 695 `type` statements, which mypy refuses to parse
+# while targeting 3.11 --- the floor this project declares. The error is inside
+# numpy's own stub, it aborts the whole run ("errors prevented further
+# checking"), and it appears the moment a machine resolves a newer numpy than
+# the one on the author's disk. Skipping those stubs costs one import site:
+# `seeding.py` is the only module in `src/` that touches numpy, and it imports
+# it inside a function to seed it when present.
+#
+# The alternative is to raise `requires-python` to 3.12, which is a decision
+# about who can run this, not a tooling fix, and not one to take inside a CI
+# repair.
+[[tool.mypy.overrides]]
+module = "numpy.*"
+follow_imports = "skip"
+follow_imports_for_stubs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning"]
+# So the suite runs against a checkout without an editable install first.
+pythonpath = ["src"]

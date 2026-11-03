@@ -1,0 +1,232 @@
+# Notational-conformity rubric --- DRAFT.
+#
+# WHAT THIS IS. The inventory of notational conventions a generated solution is
+# coded against for the notational-conformity metric (D25, §2.9.2). It is
+# versioned and named in every score it produces
+# (`AlignmentScore.rubric_version`), for the reason D16 gives about the
+# verifier's budgets: a convention list living in library code becomes a hidden
+# constant inside every number it produced.
+#
+# WHAT IT IS NOT, AND THIS IS THE WHOLE CAVEAT. D25 says the inventory comes
+# from the COURSE NOTES. It does not: there are no course notes in this
+# repository, so every convention below was measured from the two GAL BOOKS.
+# `evaluation/alignment.py` states the consequence exactly --- deriving the
+# rubric from the corpus turns the metric into a measurement of the textbooks.
+# That is what this file is, and it is shipped rather than withheld for the
+# reason D26 gives for the provisional syllabus checklist: a declared draft that
+# can be scored with an explicit caveat is worth more than an absence, provided
+# nothing can score against it silently. `load_notation_rubric` refuses this
+# file unless the caller passes `allow_draft=True`, and the score keeps saying
+# it is a draft score.
+#
+# A textbook is not a course delivery, so the two distortions are the
+# checklist's: the books may apply a convention the course does not require, and
+# the course may require one the books never fix. Only the instructor's notes
+# close either.
+#
+# HOW "INTERNALLY CONSISTENT" WAS DECIDED --- the restriction D25 imposes, and
+# the only part of this file that is a measurement rather than a choice. A
+# convention is admitted when the two sources use ONE form and no competing form
+# appears at a comparable rate. Counts are occurrences of the LaTeX pattern in
+# `data/raw/`, exercise book and theory book, taken 2026-08-24. They are
+# evidence for admitting a convention, not figures for the thesis: no versioned
+# script reproduces them yet, so none may be cited (repository convention).
+#
+# Where the sources DISAGREE the convention is excluded rather than arbitrated
+# --- see `excluded` at the end, which is the part of this file most worth
+# reading. A convention the material itself applies two ways cannot be a
+# criterion for conformity, and picking a winner would invent a rule and then
+# score students' notation against it.
+#
+# TWO LATEX SPELLINGS OF ONE SYMBOL ARE NOT A DISAGREEMENT. `\perp` and `\bot`
+# render the same character, as do `\func{Im}` and a bare `Im`. The metric codes
+# what a solution WRITES, not how a source encoded it, so those are one
+# convention with two encodings.
+#
+# ADOPTED 2026-09-07, BY AN ARGUMENT RATHER THAN BY COURSE NOTES (D74).
+# The route this file described --- replace the entries with the ones the
+# course's notes fix --- was not the one taken, and the difference matters
+# enough to write down.
+#
+# There are no course notes in this repository. What there is instead is an
+# identity: **the course's instructor is an author of both corpus books**
+# (Giovannina Albano, of `La prova scritta di geometria` (CUES 2011) and of
+# `Algebra lineare` (CUES 2002) --- see data/MANIFEST.md). The conventions below
+# were measured from her own writing, so they are hers, and a figure scored
+# against them is a figure about the course and not merely about two textbooks.
+#
+# WHAT THE ARGUMENT DOES NOT CLOSE, said once so a reader does not have to find
+# it: a delivery may still differ from the book --- what is written on a board is
+# not what is set in type --- and nobody has checked that it does not. The claim
+# is that the source is the instructor's, not that book and lecture coincide in
+# every particular.
+#
+# AND IT STRENGTHENS THE EXCLUSIONS rather than weakening them. Six conventions
+# sit in `excluded` because the sources use two forms for one thing --- vertical
+# bars around a determinant 371 times against 68 uses of `det`, in the same
+# book. Under the old reading that was two textbooks disagreeing. Under this one
+# it is the instructor herself using both, which is much stronger evidence that
+# **there is no fixed convention there to score against**. None of the six moves.
+#
+# TO REVISE. Removing a convention is free; changing what one SAYS changes every
+# score taken under the old version, which is why `version` must move with it.
+
+version: notation-1
+provenance: instructor
+measured_from: >-
+  the two GAL books in data/raw/, both authored by the course's instructor.
+  Not course notes: there are none here, and the identity between the two is
+  the argument recorded above rather than a document.
+measured_on: '2026-08-24'
+
+validated_by: mario
+validated_on: '2026-09-07'
+
+conventions:
+
+  - id: matrix_round_delimiters
+    family: object_symbols
+    convention: >-
+      A matrix is delimited by round parentheses, never by square brackets.
+    coder_guidance: >-
+      Code non-conforming if the solution writes a matrix in square brackets or
+      in a bracket-style environment. Delimiter SIZE is not part of this.
+    evidence:
+      exercise_book: 562
+      theory_book: 40
+      competing_forms: 0
+      note: no square-bracket or bmatrix/pmatrix matrix occurs in either source.
+
+  - id: vector_as_row_tuple
+    family: vector_orientation
+    convention: >-
+      A vector named inline is written as a comma-separated tuple in round
+      parentheses, e.g. (1,-4,0). Column layout is used inside matrix equations,
+      not to name a vector in running text.
+    coder_guidance: >-
+      Code non-conforming only when a vector is NAMED in prose as a column
+      array. A column inside a matrix equation is layout, not a naming choice.
+    evidence:
+      exercise_book: 1776
+      theory_book: 80
+      competing_forms: 280
+      note: >-
+        the weakest entry here. Column arrays are 280 against 1856 inline
+        tuples, so this is dominant rather than unanimous, and it is admitted
+        only under the reading in `coder_guidance` --- that the two forms occupy
+        different positions rather than compete. If the instructor disagrees
+        with that reading, the entry belongs in `excluded`.
+
+  - id: kernel_symbol
+    family: object_symbols
+    convention: 'The kernel of f is written ker f, lowercase.'
+    coder_guidance: 'Code non-conforming for Ker, Nucl, N(f) or similar.'
+    evidence:
+      exercise_book: 264
+      theory_book: 10
+      competing_forms: 0
+
+  - id: image_symbol
+    family: object_symbols
+    convention: 'The image of f is written Im f.'
+    coder_guidance: 'Code non-conforming for Imm, R(f), range f.'
+    evidence:
+      exercise_book: 284
+      theory_book: 9
+      competing_forms: 0
+      note: '251 as \func{Im} and 33 bare; one symbol, two encodings.'
+
+  - id: rank_symbol
+    family: object_symbols
+    convention: >-
+      In a formula the rank is written rk. The Italian word "rango" is how the
+      concept is named in prose and is not a competing symbol.
+    coder_guidance: >-
+      Code non-conforming for rg or rank INSIDE a formula. Prose naming is out
+      of scope for this entry.
+    evidence:
+      exercise_book: 227
+      theory_book: 12
+      competing_forms: 0
+      note: 'no rg anywhere; "rango" appears 119 times, always as prose.'
+
+  - id: orthogonal_complement
+    family: object_symbols
+    convention: 'The orthogonal complement of V is written with a superscript ⊥.'
+    coder_guidance: 'Code non-conforming for V*, V^o, or a named "complemento".'
+    evidence:
+      exercise_book: 306
+      theory_book: 8
+      competing_forms: 0
+      note: 'encoded \perp 92 times and \bot 222 times; one rendered symbol.'
+
+  - id: eigenvalue_symbol
+    family: object_symbols
+    convention: 'Eigenvalues are denoted by lambda, subscripted when several.'
+    coder_guidance: 'Code non-conforming when another letter carries eigenvalues.'
+    evidence:
+      exercise_book: 392
+      theory_book: 408
+      competing_forms: 0
+
+  - id: multiplicity_symbols
+    family: object_symbols
+    convention: >-
+      Algebraic and geometric multiplicity are written m_a and m_g.
+    coder_guidance: 'Code non-conforming for mult_alg, or a bare m.'
+    evidence:
+      exercise_book: 70
+      theory_book: 26
+      competing_forms: 0
+
+  - id: scalar_product_dot
+    family: object_symbols
+    convention: 'The scalar product of u and v is written u · v.'
+    coder_guidance: 'Code non-conforming for angle-bracket notation.'
+    evidence:
+      exercise_book: 84
+      theory_book: 68
+      competing_forms: 0
+      note: 'no angle-bracket scalar product occurs in either source.'
+
+# Conventions the sources apply TWO ways. Excluded on purpose, per D25: a
+# convention the material is not internally consistent about cannot be a
+# criterion. Listed rather than dropped, so that a later reader can see the
+# exclusion was measured and does not re-propose the entry.
+excluded:
+
+  - id: determinant_notation
+    reason: >-
+      Both forms are in heavy use in the same book: vertical bars around an
+      explicit array 371 times and around a symbol 57 times, against 68 uses of
+      det. Choosing one would invent a rule and then score against it. This is
+      the clearest instance of the exclusion D25 asks for.
+
+  - id: unknown_naming
+    reason: >-
+      The exercise book writes subscripted unknowns (x_1, x_2) 151 times and
+      x, y, z 149 times --- an even split, and the theory book uses only the
+      subscripted form. The choice tracks the topic rather than a convention.
+
+  - id: transpose_notation
+    reason: >-
+      A superscript T appears 9 times in the theory book and NEVER in the
+      exercise book. Not a disagreement but an absence: one source fixes it and
+      the other never needs it, so there is nothing the two agree on.
+
+  - id: span_notation
+    reason: >-
+      Angle brackets for a span occur 71 times in the exercise book and not once
+      in the theory book, which has no competing form either. Same asymmetry as
+      the transpose.
+
+  - id: identity_matrix
+    reason: >-
+      A subscripted I_n appears 4 times in total. A bare I is common but cannot
+      be counted apart from roman numerals and sentence-initial letters, so the
+      convention is unmeasured here rather than shown to be consistent.
+
+  - id: zero_matrix
+    reason: >-
+      Twelve bold zeros against two capital O, on counts too small to establish
+      anything.

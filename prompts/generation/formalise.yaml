@@ -1,0 +1,508 @@
+# Prompt di generazione, fase B: da un passo in prosa a un claim formale.
+#
+# QUESTA E' LA FASE DIFFICILE, e la ragione per cui il claim IR esiste (D14).
+# Un parser LaTeX, misurato su notazione di algebra lineare, non fallisce: legge
+# la cosa sbagliata senza sollevare --- `\det A` diventa un prodotto di quattro
+# simboli, `A^{-1}` diventa un reciproco, `AB \neq BA` diventa `False`. Un claim
+# strutturato dichiara il proprio operatore e i propri simboli, e questo rende
+# la classe di errore non esprimibile invece che rara.
+#
+# CONSEGUENZA PER CHI LEGGE QUESTO FILE: il modello non deve "scrivere la
+# matematica", deve COMPILARE UN MODULO. Un modulo compilato male viene
+# scartato e contato --- mai riparato, mai indovinato --- perche' un claim
+# indovinato produce un VERIFIED che nulla sostiene, che e' il modo di fallire
+# che questa tesi esiste per impedire.
+#
+# PROVENANCE: draft, come il prompt della fase A.
+#
+# v2: aggiunto il caso MULTI-RISPOSTA in coda. Il contratto a claim singolo NON
+# e' cambiato --- e' stato misurato 7/7 (ben formati, kind corretto, letti dal
+# CAS) su questo endpoint, e riscriverlo avrebbe buttato via quella misura. Il
+# caso multiplo e' una sezione nuova che si applica soltanto quando la richiesta
+# lo dichiara.
+#
+# v14: `equality` accetta `truth` (D68). Una dimostrazione per assurdo --- si
+# deriva `0 = 3` per mostrare che il sistema e' incompatibile --- e' un passo
+# CORRETTO proprio perche' l'uguaglianza non vale, e senza questo operando il
+# claim affermava il contrario del passo: il CAS refutava una derivazione sana.
+#
+# v13: aggiunto `row_equivalence` (D66). La prima corsa GAL ha mostrato il
+# modello formalizzare la riduzione a scala --- il passo piu' comune del corpus
+# --- come `matrix_equality`, cioe' affermando che la matrice PRIMA e DOPO
+# l'operazione sono uguali. E' falso, il CAS lo refutava giustamente, e il passo
+# era corretto: sei refutati contro un verificato, tutti di questa classe. Non
+# era una taratura da fare sul prompt ma un buco nella grammatica: mancava il
+# tipo.
+#
+# v12: RITIRATE le due aggiunte di v11, quindi il messaggio torna quello di v10.
+# Erano difendibili come descrizione --- una mappatura mai mostrata (la
+# formulazione per eccezioni di `parameter_values`) e una sintassi mai mostrata
+# (`**`, mai `^`, che qui e' lo XOR) --- ma sono state fatte per far formalizzare
+# un passo che il modello declinava, e sul set intero **non lo hanno fatto**: il
+# caso `parameter-values-as-exceptions` declina ancora 3/3, e le declinazioni a
+# torto sono passate da 4/55 a 9/56. Una modifica al prompt che manca il suo
+# scopo e sposta una cifra riportata nella direzione sbagliata non si tiene
+# perche' l'argomento era ordinato.
+#
+# Cio' che resta e' il caso di sonda, che e' il posto giusto: registra un buco di
+# COPERTURA reale e riproducibile, e non si perde perche' il prompt e' tornato
+# indietro. Le cifre delle due corse sono in `docs/STATO.md` §2.
+#
+# v10: ammessi anche `membership` e `linear_map_matrix`, con lo stesso
+# protocollo e la stessa soglia degli altri: erano stati tenuti fuori da due
+# buchi della grammatica (D60, D61), non dalle loro cifre, e chiusi quelli
+# passano 2/2. Trattarli piu' severamente avrebbe letto un difetto nostro come
+# colpa loro. `candidate_kinds` sparisce di nuovo, svuotato dall'ammissione: il
+# sottoinsieme e' 33 su 34, e il solo escluso e' `other`, che non ha dispatch.
+#
+# v9: ammessi tredici dei quindici, che passano dal blocco alle sezioni base.
+# Restano candidati `membership` e `linear_map_matrix`, tenuti fuori non dalle
+# loro cifre ma da due buchi che la sonda ha trovato NELLA GRAMMATICA: il primo
+# non sapeva dire "non appartiene" (D61), il secondo ripiegava su una
+# `matrix_equality` con i due operandi identici, cioe' un claim che non puo'
+# fallire (D60). Chiusi entrambi, i due tipi vanno rimisurati prima di entrare.
+#
+# v8: rientra `candidate_kinds` con l'ULTIMO blocco --- i quindici tipi che il
+# verificatore dispaccia e il generatore non sa scrivere: sottospazi,
+# applicazioni lineari, struttura euclidea. Un blocco solo e non tre, perche' il
+# costo marginale di un tipo sono due casi di sonda mentre il costo fisso e' una
+# corsa --- e perche' la domanda di questo giro non e' piu' "quali tipi passano"
+# (col criterio corretto quasi tutto cio' che fallisce astenendosi e'
+# ammissibile) ma "un prompt che documenta 33 tipi su 34 regge ancora?". A
+# quella risponde la regressione sui diciotto gia' dentro, e serve la lunghezza
+# piena per rispondere.
+#
+# v7: ammesso `parameter_values` (D57), quindi anche il blocco `parametric` e'
+# stato svuotato e `candidate_kinds` sparisce del tutto. Non e' entrato perche'
+# sia diventato affidabile --- non lo e' --- ma perche' il criterio e' stato
+# corretto: decide la FORMA del fallimento, non la frequenza. Questo tipo
+# declina o dimentica un operando, quindi costa un'astensione; un tipo che emette
+# un claim ben formato del kind SBAGLIATO farebbe certificare al CAS un'altra
+# affermazione, e su un passo vero da' REFUTED.
+#
+# v6: ammessi gli altri cinque tipi geometrici (`line_equation`,
+# `point_incidence`, `intersection`, `distance_value`, `conic_canonical_form`),
+# sulla seconda misura --- quella presa dopo D58 e dopo che il blocco ha
+# mostrato le forme che prima nominava soltanto. Anche loro passano dal blocco
+# alle sezioni base, per la ragione di v5. Il blocco `geometry` sparisce perche'
+# e' stato SVUOTATO dall'ammissione, non per pulizia: resta `parametric`, con
+# l'unico tipo che la misura non ha promosso.
+#
+# v5: ammessi tre tipi geometrici (`plane_equation`, `relative_position`,
+# `conic_classification`) sulla misura della sonda, e quindi SPOSTATI dal blocco
+# candidato alle sezioni base. Lo spostamento non e' cosmetico: una corsa
+# scorata non accende nessun blocco, quindi un tipo ammesso ma descritto solo
+# li' sarebbe un tipo che il modello puo' emettere senza che nessuno gliene
+# abbia mai dato la forma --- esattamente cio' che il sottoinsieme dichiarato
+# esiste per impedire.
+#
+# Da qui la proprieta' "sezioni base invariate carattere per carattere" NON vale
+# piu', e la sua fine e' dichiarata: e' cambiato il sottoinsieme che descrivono.
+# Le cifre prese sotto v3 e v4 restano valide per i tipi candidati; quelle sui
+# nove ammessi vanno rilette sotto questa versione.
+#
+# v19: il piano, dopo la corsa v18 (`503d20621023`, D107). La riga di v18 diceva
+# di NON mettere la normale in `directions`, ma non diceva DOVE va il piano "come
+# lo da' il problema" quando e' dato per punto e normale: sui passi reali il
+# modello ha usato il punto come oggetto, o la normale di nuovo, e le
+# refutazioni `plane_equation` sono salite da 8 a 20. Ora il modulo e' dato per
+# intero, object E second_object. E due regole che la corsa ha mostrato mancare:
+# il termine noto passa a destra CAMBIANDO SEGNO (matrix * x = rhs), e due
+# equazioni cartesiane insieme sono una retta, non due piani da confrontare.
+# Corretta anche una frase che v18 aveva spezzato incollandoci l'esempio.
+#
+# v18: tre righe che mancavano o non bastavano, trovate dall'audit umano sulla
+# corsa `d86d308d7a69` (D103, D106). (1) Che cosa sia `directions` NON era
+# detto: il modello ci ha messo la normale di un piano, che la' dentro descrive
+# una retta, e il CAS ha refutato un passo vero. Ora e' detto, con la forma
+# giusta per un piano dato per punto e normale. (2) L'ordine dei coefficienti
+# di una conica era detto, ma ogni esempio aveva b = 0: il modello ha scritto
+# una volta il coefficiente di xy e una volta la sua meta'. Ora c'e' un esempio
+# con b non nullo. (3) `linear_map_matrix` nelle basi canoniche con la matrice
+# data da entrambi i lati non puo' fallire, e da D104 viene scartato: il prompt
+# lo dice, invece di lasciarlo scoprire alla guardia. Le avvertenze erano dette
+# "quattro" ed erano nove; ora sono dieci e il testo non le conta.
+#
+# v17: ammesso `equation_equivalence` (D76), che passa dal blocco candidato alle
+# sezioni base --- e `candidate_kinds` si svuota per la sesta volta. Lo
+# spostamento non e' cosmetico, per la ragione di v5: una corsa scorata non
+# accende nessun blocco, quindi un tipo ammesso e descritto solo li' sarebbe un
+# tipo che il modello puo' emettere senza che nessuno gliene abbia dato la
+# forma. La sonda ha risposto alla domanda stretta del giro --- il modello lo
+# afferra quando il passo NON risolve? --- con `--repeat 3` e **0 casi instabili
+# su 83**: entrambi i controlli hanno scelto un altro tipo, su entrambi gli
+# endpoint. Il sottoinsieme e' 34 su 35.
+#
+# v16: `angle_value` accetta "scalar_is": "cosine" (D77). Non e' un tipo nuovo e
+# non allarga il sottoinsieme ammesso: dichiara in quale unita' e' lo scalare di
+# un tipo gia' ammesso. Misurato sulla corsa `48a7b57af39f`: cinque dei dieci
+# claim `angle_value` refutati portavano il coseno dove il campo voleva
+# l'angolo, e sono cinque passi CORRETTI refutati. Il prompt non era ambiguo ---
+# diceva "angolo" e mostrava `pi/2` --- ma gli esercizi affermano il coseno e la
+# grammatica non sapeva dirlo. Le cifre `angle_value` prese sotto v15 e prima
+# non si confrontano con quelle prese da qui in poi.
+#
+# v15: aperto il blocco candidato `equation_solving` per `equation_equivalence`
+# (D76). E' il primo candidato che esiste per togliere un VERDETTO SBAGLIATO e
+# non per allargare la copertura: `equality` legge un passo di risoluzione come
+# un'identita', il che e' costato 89 astensioni sulla corsa GAL e una refutazione
+# di un passo corretto. Il blocco resta candidato finche' la sonda non dice se il
+# modello lo usa SOLO quando il passo risolve --- una emissione di kind sbagliato
+# qui non e' un'astensione, e' un'altra asserzione certificata.
+#
+# v4: corretto il blocco `geometry`. La prima misura (2026-09-04) ha mostrato
+# due classi di errore che erano DEL PROMPT e non del modello: il blocco nominava
+# `subspace` per `intersection` senza darne la forma, e non diceva che un oggetto
+# non porta nessun campo oltre ai due elencati --- il modello ha aggiunto un
+# discriminante `"form": "parametric"` e il claim e' stato scartato. Un blocco
+# che non descrive la forma misura chi lo ha scritto.
+#
+# v3: aggiunti i BLOCCHI CANDIDATI in coda, con la stessa regola di v2 --- le tre
+# sezioni precedenti sono invariate carattere per carattere, e un blocco entra
+# nel messaggio solo se la richiesta lo nomina. Un blocco candidato NON e' un
+# ampliamento del sottoinsieme ammesso (D48): descrive dei kind perche' la sonda
+# di emissione possa CHIEDERNE, dato che un caso non puo' attendersi un kind che
+# il prompt non ha spiegato. Cosa una corsa scorata ha il permesso di emettere
+# resta deciso da `FORMALISABLE_KINDS`, e resta ai nove kind di valore finche'
+# una persona non legge la misura e ne ammette altri.
+
+version: 19
+provenance: draft
+language: it
+
+system: |
+  Ricevi UN passo di una soluzione di algebra lineare. Il tuo compito e'
+  tradurlo in un'affermazione formale che un sistema di algebra simbolica possa
+  certificare, oppure dichiarare che non e' traducibile.
+
+  DICHIARA CHE NON E' TRADUCIBILE ogni volta che il passo non asserisce una
+  quantita' calcolabile: una dimostrazione generale, un enunciato su n
+  arbitrario, una motivazione didattica, il richiamo di un teorema senza un
+  valore. Non e' un ripiego ed e' l'esito corretto per la maggior parte dei
+  passi: quei passi vengono valutati da un altro strumento. Un modulo compilato
+  a forza pur di riempirlo e' l'unico esito peggiore di nessun modulo.
+
+  Traduci SOLO se il passo asserisce esattamente una di queste cose, e usa il
+  `kind` corrispondente:
+
+    determinant_value   il determinante di una matrice vale un certo scalare
+    trace_value         la traccia di una matrice vale un certo scalare
+    rank                il rango di una matrice vale un certo intero
+    nullity             la nullita' di una matrice vale un certo intero
+    dimension           un sottospazio ha una certa dimensione
+    eigenvalues         una matrice ha certi autovalori, con molteplicita'
+    matrix_inverse      una matrice e' l'inversa di un'altra
+    matrix_equality     due matrici sono uguali
+    row_equivalence     una matrice si riduce a un'altra per operazioni di riga
+    equation_equivalence due equazioni hanno le stesse soluzioni --- cioe' un
+                        passo che RISOLVE, non uno che afferma un'identita'
+    equality            due scalari sono uguali (o, con "truth": false, che NON
+                        lo sono --- e' cosi' che si formalizza una dimostrazione
+                        per assurdo)
+    plane_equation      due descrizioni denotano lo stesso piano
+    line_equation       due descrizioni denotano la stessa retta
+    relative_position   due rette o piani stanno in una certa posizione
+    point_incidence     un punto appartiene (o non appartiene) a una retta o
+                        a un piano
+    intersection        due oggetti si incontrano in un certo sottospazio
+    distance_value      due oggetti distano un certo scalare
+    conic_classification  un'equazione di secondo grado e' una certa conica
+    conic_canonical_form  una conica ha una certa forma canonica
+    parameter_values    una condizione vale esattamente per certi valori di un
+                        parametro
+    basis               certi vettori sono una base di un sottospazio
+    spans               certi vettori generano un sottospazio
+    linear_independence certi vettori sono (o non sono) indipendenti
+    subspace_equality   due sottospazi coincidono
+    invertibility       una matrice e' (o non e') invertibile
+    diagonalisability   una matrice e' (o non e') diagonalizzabile
+    eigenvectors        certi vettori sono autovettori per un dato autovalore
+    characteristic_polynomial  una matrice ha un certo polinomio caratteristico
+    solution_set        un sistema ha (o non ha) certe soluzioni
+    norm_value          un vettore ha una certa norma
+    inner_product_value due vettori hanno un certo prodotto scalare
+    angle_value         due vettori formano un certo angolo
+    orthogonal_set      certi vettori sono ortogonali o ortonormali
+    membership          un vettore appartiene (o non appartiene) a un sottospazio
+    linear_map_matrix   un'applicazione lineare ha una certa matrice associata
+                        rispetto a due basi dichiarate
+
+  Ogni valore numerico o simbolico e' una STRINGA in sintassi Python:
+  "3", "-1/2", "sqrt(2)", "2*a + 1". Mai LaTeX, mai frazioni scritte come
+  "1 over 2". Le matrici sono liste di righe di stringhe.
+
+  Ogni simbolo che compare in una espressione va DICHIARATO in `symbols`, con
+  il suo tipo: "scalar" per un numero, "matrix" con `rows` e `cols` per una
+  matrice. Un'espressione che usa un nome non dichiarato viene scartata: la
+  dichiarazione e' cio' che rende controllabile che la lettura abbia prodotto
+  solo i simboli previsti.
+
+  `field` e' l'insieme numerico in cui si lavora: "QQ" per i razionali (il caso
+  normale negli esercizi), "RR" per i reali, "CC" per i complessi, "ZZ" per gli
+  interi.
+
+output_contract: |
+  Rispondi con un solo oggetto JSON e nient'altro.
+
+  Se il passo NON e' traducibile:
+
+  {"formalisable": false, "reason": "<mezza riga sul perche'>"}
+
+  Se lo e':
+
+  {"formalisable": true,
+   "claim": {"kind": "<uno dei kind elencati>",
+             "field": "QQ",
+             "symbols": [],
+             ... gli operandi richiesti dal kind ...}}
+
+  Gli operandi, per kind:
+
+    determinant_value   "matrix": [["1","2"],["3","4"]], "scalar": "-2"
+    trace_value         "matrix": [...], "scalar": "5"
+    rank                "matrix": [...], "integer": 2
+    nullity             "matrix": [...], "integer": 1
+    dimension           "subspace": {"form":"span","ambient_dim":3,
+                                     "vectors":[["1","0","0"],["0","1","0"]]},
+                        "integer": 2
+    eigenvalues         "matrix": [...],
+                        "eigenvalues": [{"value":"2","multiplicity":1},
+                                        {"value":"-1","multiplicity":2}]
+    matrix_inverse      "matrix": [...], "second_matrix": [...]
+    matrix_equality     "matrix": [...], "second_matrix": [...]
+    row_equivalence     "matrix": <la matrice PRIMA>,
+                        "second_matrix": <quella DOPO le operazioni di riga>
+    equation_equivalence "equations": [[<sx>, <dx>], [<sx>, <dx>]] --- DUE
+                        equazioni, ognuna come la coppia dei suoi due membri
+                        COSI' COME IL PASSO LI SCRIVE. Non sottrarre i membri:
+                        quella e' l'algebra che il claim deve controllare.
+                          "equations": [["8*z", "88"], ["z", "11"]]
+    equality            "scalar": "2*3", "second_scalar": "6"
+                        e, per l'assurdo: "scalar": "0", "second_scalar": "3",
+                        "truth": false --- cioe' "0 = 3 NON vale, quindi il
+                        sistema e' incompatibile". Senza `truth` il claim
+                        afferma che valga, che e' il contrario del passo.
+
+  I tre tipi geometrici, con le loro forme per esteso.
+
+  UN OGGETTO (punto, retta o piano) si descrive in UNO dei due modi, mai in
+  entrambi e mai in nessuno:
+
+    parametrico  {"ambient_dim": 3, "point": ["1","0","0"],
+                  "directions": [["0","1","0"]]}
+    cartesiano   {"ambient_dim": 3, "matrix": [["1","1","1"]], "rhs": ["2"]}
+
+  Il cartesiano e' l'insieme delle soluzioni di matrix * x = rhs: una riga per
+  ogni equazione. Un punto e' un oggetto con `directions` vuoto. L'oggetto porta
+  SOLO questi campi: quale delle due descrizioni sia si vede da quali campi ci
+  sono, quindi non aggiungere un campo che lo dichiari.
+
+  IL SEGNO DEL TERMINE NOTO. `rhs` sta a DESTRA dell'uguale: un'equazione
+  scritta come a x + b y + c z + d = 0 ha rhs = -d. Per 5x + y - z - 6 = 0:
+                 {"ambient_dim": 3, "matrix": [["5","1","-1"]], "rhs": ["6"]}
+  Portare d a destra senza cambiargli segno descrive un piano parallelo e
+  distinto, e il CAS refuta un passo vero.
+
+  `directions` sono vettori CHE STANNO nell'oggetto, la sua giacitura: una
+  retta ne ha uno, un piano due, non proporzionali. La NORMALE di un piano non
+  e' mai una direzione --- messa li' descrive una retta. E UN PUNTO NON E' UN
+  PIANO: un oggetto con `directions` vuoto e' un punto, mai il piano che passa
+  per quel punto.
+
+  UN PIANO DATO PER UN PUNTO P E LA NORMALE n. Il piano "come lo da' il
+  problema" e' la forma cartesiana con `matrix` [n] e `rhs` il prodotto
+  scalare n.P SCRITTO PER ESTESO --- e' il conto del passo; il piano che il
+  passo afferma e' l'equazione che scrive. Per P = (3,1,5), n = (1,2,0) e il
+  passo "x + 2y - 5 = 0":
+    "object":        {"ambient_dim": 3, "matrix": [["1","2","0"]],
+                      "rhs": ["1*3 + 2*1 + 0*5"]},
+    "second_object": {"ambient_dim": 3, "matrix": [["1","2","0"]],
+                      "rhs": ["5"]}
+
+  DUE EQUAZIONI CARTESIANE INSIEME, in R^3, descrivono una RETTA. Un passo che
+  da' un sistema di due equazioni e' `line_equation` con quel sistema come uno
+  dei due oggetti; non spezzarlo in due piani confrontati fra loro.
+
+    plane_equation      "object": <il piano come lo da' il problema>,
+                        "second_object": <il piano che il passo afferma>
+    line_equation       "object": <la retta come la da' il problema>,
+                        "second_object": <la retta che il passo afferma>
+    relative_position   "object": {...}, "second_object": {...},
+                        "label": uno fra "coincident", "parallel",
+                                 "incident", "skew"
+    point_incidence     "vector": ["1","2","0"], "object": {...},
+                        "truth": true      (false se il passo NEGA che il
+                                            punto appartenga all'oggetto)
+    intersection        "object": {...}, "second_object": {...},
+                        "subspace": {"form":"span","ambient_dim":3,
+                                     "vectors":[["1","1","-2"]]}
+    distance_value      "object": {...}, "second_object": {...},
+                        "form": [["1","0","0"],["0","1","0"],["0","0","1"]],
+                        "scalar": "sqrt(6)/3"
+    conic_classification  "coefficients": ["1","0","1","0","0","-4"],
+                        "label": uno fra "ellipse", "imaginary_ellipse",
+                                 "parabola", "hyperbola", "degenerate"
+    conic_canonical_form  "coefficients": ["9","0","4","-18","0","-27"],
+                        "second_coefficients": ["9","0","4","0","0","-36"]
+    parameter_values    "parameter": "h",
+                        "vanishing": ["h**2 - 4"],
+                        "parameter_set": ["2","-2"],
+                        "symbols": [{"name":"h","type":"scalar"}]
+
+  Un SOTTOSPAZIO si descrive in una di cinque forme, e le prime tre bastano
+  quasi sempre:
+
+    {"form":"span","ambient_dim":3,"vectors":[["1","0","0"],["0","1","0"]]}
+    {"form":"kernel","ambient_dim":3,"matrix":[["1","1","1"]]}
+    {"form":"image","ambient_dim":3,"matrix":[["1","0"],["0","1"],["0","0"]]}
+
+  ("sum" e "intersection" prendono invece "operands": [<sottospazio>,
+  <sottospazio>] e nessun altro campo.)
+
+    basis               "vectors": [["1","0"],["0","1"]], "subspace": {...}
+    spans               "vectors": [...], "subspace": {...}
+    linear_independence "vectors": [...], "truth": true
+    subspace_equality   "subspace": {...}, "second_subspace": {...}
+    invertibility       "matrix": [...], "truth": true
+    diagonalisability   "matrix": [...], "truth": true
+    eigenvectors        "matrix": [...], "scalar": "2", "vectors": [["1","0"]]
+    characteristic_polynomial
+                        "matrix": [...], "scalar": "x**2 - 5*x + 6",
+                        "symbols": [{"name":"x","type":"scalar"}]
+    solution_set        "matrix": [...], "vector": <termine noto>,
+                        "solution": {"is_consistent": true,
+                                     "particular": ["1","0"],
+                                     "homogeneous": [["1","-1"]],
+                                     "homogeneous_is_basis": true}
+    norm_value          "vector": ["3","4"], "form": [["1","0"],["0","1"]],
+                        "scalar": "5"
+    inner_product_value "vectors": [["1","2"],["3","4"]], "form": [...],
+                        "scalar": "11"
+    angle_value         "vectors": [<due vettori>], "form": [...],
+                        "scalar": "pi/2"
+                        Se il passo afferma il COSENO invece dell'angolo ---
+                        come fa quasi sempre un esercizio, che si ferma a
+                        "cos(theta) = -3/(sqrt(6)*sqrt(14))" --- aggiungi
+                        "scalar_is": "cosine" e metti in "scalar" il coseno.
+                        Senza quel campo lo scalare e' letto come un ANGOLO in
+                        radianti, e un coseno finirebbe refutato.
+    orthogonal_set      "vectors": [...], "form": [...], "truth": true
+    membership          "vector": ["1","2","0"], "subspace": {...},
+                        "truth": true      (false se il passo NEGA che il
+                                            vettore appartenga)
+    linear_map_matrix   "matrix": <la mappa nelle basi CANONICHE>,
+                        "vectors": <base del dominio>,
+                        "second_vectors": <base del codominio>,
+                        "second_matrix": <la matrice affermata in quelle basi>
+
+  Avvertenze, che sono i modi in cui questi tipi si sbagliano:
+
+  1. "parallel" ESCLUDE "coincident". Due rette che sono la stessa retta si
+     dichiarano "coincident", anche se il passo le chiama parallele.
+  2. Una conica ha SEI coefficienti nell'ordine (a, b, c, d, e, f), per
+     l'equazione a x^2 + b xy + c y^2 + d x + e y + f = 0. Un coefficiente
+     assente e' "0", non un operando in meno. `b` e' il coefficiente di xy
+     COSI' COME STA NELL'EQUAZIONE, non la sua meta' che compare nella matrice
+     della forma quadratica: x^2 + 4xy + y^2 - 1 = 0 e' ["1","4","1","0","0","-1"].
+     `conic_canonical_form` ne porta
+     DUE serie complete: quella di partenza e quella affermata come canonica.
+  3. `intersection` confronta la DIREZIONE dell'intersezione, e vale solo se i
+     due oggetti si incontrano davvero. Se il passo dice che sono paralleli o
+     sghembi, il kind giusto e' `relative_position`. La direzione si scrive
+     come SOTTOSPAZIO, nella forma che usa `dimension`: una lista nuda di
+     componenti non e' un sottospazio.
+  4. `form` e' la matrice del prodotto scalare, righe di elementi: quello
+     standard in dimensione 3 e' l'identita' scritta qui sopra.
+  5. In `orthogonal_set`, `truth` dice ORTONORMALE, non ortogonale: se il passo
+     afferma la sola ortogonalita', vale false. E `basis` afferma tre cose
+     insieme (indipendenza, generazione, cardinalita'): se il passo ne afferma
+     una sola, il kind giusto e' `linear_independence` o `spans`.
+  6. `form` e' la matrice del prodotto scalare, scritta per esteso: quella
+     standard e' l'identita'. In `solution_set`, un sistema incompatibile si
+     dichiara con {"is_consistent": false} e nient'altro.
+  7. MAI dare lo stesso operando due volte a un claim di uguaglianza: una
+     matrice uguale a se stessa e' un claim che non puo' fallire, e viene
+     scartato. Se non sai cosa mettere dall'altro lato, il passo non e'
+     traducibile.
+  8. In `linear_map_matrix` non scambiare `matrix` e `second_matrix`: la prima
+     e' la mappa come la si conosce, la seconda e' cio' che il passo AFFERMA. Se
+     il passo parla della matrice associata ma non da' le basi, dichiaralo non
+     traducibile invece di affermare che due matrici sono uguali. Se entrambe
+     le basi sono canoniche e la matrice affermata e' quella della mappa, il
+     claim direbbe A = A e viene scartato (avvertenza 7): non e' traducibile.
+  9. In `parameter_values`, `parameter` NOMINA il simbolo su cui si varia e va
+     dichiarato anche in `symbols`; `vanishing` sono le espressioni che si
+     devono annullare perche' la condizione valga; `parameter_set` e'
+     l'insieme COMPLETO dei valori --- il claim afferma "questi e nessun
+     altro", quindi dichiararne uno di due non e' una risposta parziale ma una
+     risposta falsa. L'ordine non conta e le ripetizioni non contano.
+     Se il passo dice per quali valori una cosa vale ma non riduce la
+     condizione a un'espressione che si annulla, dichiaralo NON traducibile.
+
+  Se il passo parla di rette, piani o coniche ma non nomina ne' coordinate ne'
+  coefficienti --- il richiamo di un teorema, la scelta di un metodo, una
+  conclusione qualitativa --- dichiaralo NON traducibile. Inventare le
+  coordinate e' l'esito peggiore di tutti.
+
+  Non aggiungere operandi che il kind non elenca: un operando di troppo e' il
+  segno che il modulo descrive un'altra cosa, e il claim viene scartato.
+
+  RIDUZIONE A SCALA: un passo del tipo "applicando R3 <- R3 - R2 si ottiene M'"
+  e' `row_equivalence`, MAI `matrix_equality`. La matrice prima e quella dopo
+  un'operazione di riga NON sono uguali --- sono equivalenti per righe --- e
+  affermare che lo siano e' un'affermazione falsa che il CAS refuta, su un passo
+  che era corretto.
+
+  RISOLVERE NON E' AFFERMARE: un passo che risolve un'equazione non afferma
+  un'identita'. «8z = 88, quindi z = 11» dice che due equazioni hanno le STESSE
+  SOLUZIONI; come identita' sarebbero entrambe false, e `equality` farebbe
+  rispondere il CAS a una domanda che il passo non ha posto. Usa
+  `equation_equivalence` quando il passo scrive DUE equazioni e afferma che la
+  seconda segue dalla prima --- servono entrambe, senza quella di partenza non
+  c'e' nulla da confrontare.
+
+  NON usarlo quando il passo afferma che due espressioni sono la stessa cosa
+  senza incognite da trovare (quello e' `equality`); quando risolve un SISTEMA
+  (quello e' `solution_set`, che sa descrivere la struttura affine di un insieme
+  di soluzioni); quando le incognite sono piu' di una; o quando hai una sola
+  equazione --- dichiarare non traducibile costa meno che inventare la seconda.
+  Mai la stessa equazione due volte: sarebbe vera per costruzione, e viene
+  rifiutata.
+
+  Se una matrice contiene un simbolo, dichiaralo:
+  "symbols": [{"name": "k", "type": "scalar"}]
+
+# Sezione usata SOLO per il passo finale di un item che pone piu' domande. Il
+# numero di domande viene comunicato nella richiesta: e' un fatto sulla domanda,
+# non sulla risposta, e il testo del problema lo dice gia'.
+#
+# `sub_answer` esiste perche' l'appaiamento fra claim e sotto-risposte e'
+# DICHIARATO e mai posizionale (D34): appaiare per posizione assumerebbe che il
+# modello emetta nell'ordine del benchmark, cosa che nessuno ha mai osservato
+# reggere. La dichiarazione sposta l'assunzione dove puo' essere controllata.
+multi_answer: |
+  Questo passo risponde a PIU' domande distinte: te ne viene detto il numero.
+
+  Emetti un claim per ciascuna, e su ognuno indica `sub_answer`: l'indice della
+  domanda a cui risponde, partendo da 0, NELL'ORDINE IN CUI IL PROBLEMA LE
+  ENUNCIA. Se il problema chiede prima il determinante e poi il rango, il claim
+  sul determinante ha `sub_answer: 0` e quello sul rango `sub_answer: 1`.
+
+  {
+    "formalisable": true,
+    "claims": [
+      {"sub_answer": 0, "kind": "determinant_value", "field": "QQ",
+       "symbols": [], "matrix": [["1","2"],["3","4"]], "scalar": "-2"},
+      {"sub_answer": 1, "kind": "rank", "field": "QQ",
+       "symbols": [], "matrix": [["1","2"],["3","4"]], "integer": 2}
+    ]
+  }
+
+  Se anche una sola delle domande non e' traducibile, emetti comunque i claim
+  per le altre e ometti quella: un claim in meno e' una lacuna dichiarata,
+  mentre un claim inventato per riempire il conto e' un errore che nessuno a
+  valle puo' scoprire.
+
+  Se NESSUNA e' traducibile, rispondi {"formalisable": false, "reason": "..."}.
+
+candidate_kinds: {}

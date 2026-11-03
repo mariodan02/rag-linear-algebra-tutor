@@ -1,0 +1,143 @@
+# RQ3, SENSITIVITY ARM --- identical to rq3_verification but for the tolerance.
+#
+# Its only purpose is the *difference* from the primary run. The primary run is
+# exact, so VERIFIED there means exactly right; this one declares a band, so a
+# value that differs from the reference by less than it ABSTAINS instead of being
+# REFUTED. Subtracting the two says how much of the refuted mass was rounding
+# rather than error --- a number the thesis would otherwise have to guess at, and
+# which a single fixed band would have hidden inside every certified figure (D34).
+#
+# The band itself is small on purpose: 1e-9 catches an answer that is right and
+# written in floating point, not one that is right to three significant figures.
+# Whether *that* looser convention is what the course wants is an instructor
+# question, and a third arm is the way to ask it --- not a bigger number here.
+#
+# Nothing else may differ from the primary config. If it does, the difference
+# between the runs stops being attributable to the tolerance.
+
+experiment_id: rq3_symbolic_vs_judge_tolerance
+research_question: rq3
+description: >
+  Step-level CAS verification and LLM validation applied to the same solutions.
+  Reported per verifiability stratum and per instrument; no cross-instrument
+  aggregate exists.
+
+seed: 0
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+llm_backend:
+  kind: TODO_UNREGISTERED
+  params:
+    temperature: 0.0
+
+verifier:
+  # Registered. `SympyVerifier` dispatches every `ClaimKind` except `OTHER`,
+  # which abstains with UNSUPPORTED_CLAIM_KIND by design and is counted --- so
+  # the gap shows up in the abstention breakdown rather than as a silent
+  # absence. No count is written here on purpose: the number this comment used
+  # to carry (28) was wrong while `supported_claim_kinds()` returned 32, and a
+  # hand-copied figure in a versioned config is a thing to remove rather than to
+  # correct. What keeps the claim true is
+  # `test_verification_dispatch.py::test_only_the_catch_all_kind_remains_unsupported`,
+  # which asserts the set against the enum.
+  kind: sympy
+  params:
+    # All three are REPORTED EXPERIMENTAL PARAMETERS. There are no defaults in
+    # the code: a threshold that lives in a library becomes a hidden constant
+    # inside every number it produced (D16). Each is chosen below *with the
+    # evidence that chose it*, because "chosen and defended in the text" means
+    # the defence has to exist somewhere, and the config is where a reader
+    # checking a run will look first (D34).
+    #
+    # tolerance: how far a value may sit from the reference and still count as a
+    #   rounding rather than an error. `null` means exact-or-nothing, under which
+    #   0.333 against 1/3 is REFUTED. Any other value creates a band that
+    #   ABSTAINS, on the grounds that whether this course accepts three
+    #   significant figures is a didactic convention and not a question the CAS
+    #   can settle.
+    #
+    #   CHOSEN: null for the primary run, so that VERIFIED means *exactly right*
+    #   --- which is what distinguishes a certification from a judgement. The
+    #   band is not discarded, it is moved into a second run
+    #   (rq3_verification_tolerance) whose only difference is a declared
+    #   tolerance, and **the difference between the two runs is the reported
+    #   result**: it says how much of the refuted mass is rounding rather than
+    #   error. A single fixed band would have buried that number inside every
+    #   certified figure instead (D34).
+    tolerance: 1.0e-9
+    # seconds: the budget for deciding one claim. A simplification that overruns
+    #   abstains with TIMEOUT; it is not evidence of an error. Note the limit
+    #   recorded in D16: SIGALRM is delivered at Python bytecode boundaries, so
+    #   work inside a C extension is not interrupted promptly.
+    #
+    #   CHOSEN: 10.0 seconds. Measured, not guessed: the slowest single check in
+    #   the whole verification suite runs in 0.09 s, so this is ~100x the worst
+    #   observed on corpus-scale claims. It is sized for the pathological case
+    #   (a simplification that will not terminate), not the typical one, and a
+    #   run that hits it often is reporting something about its claims rather
+    #   than about the budget.
+    seconds: 10.0
+    # max_entries: the largest entrywise matrix comparison attempted at all. A
+    #   claim may legitimately declare a 10^6 x 10^6 matrix; enumerating 10^12
+    #   entries is unbounded work arriving from model output. Exceeding it
+    #   abstains -- the size of the claim, not its truth, is what could not be
+    #   handled.
+    #
+    #   CHOSEN: 1024 entries (32x32). Grounded in the corpus rather than picked:
+    #   the largest matrix in either GAL book is 7x5 = 35 entries, and 6 of 1,299
+    #   top-level array environments (0.46%) exceed 25. A cap at ~30x the corpus maximum
+    #   cannot bind on legitimate course work, which is the property that matters
+    #   --- a bound that abstained on real exercises would report the instrument's
+    #   limit as the corpus's difficulty. Counted from the raw sources (D34); no versioned script emits these counts.
+    max_entries: 1024
+
+validator:
+  # The LLM judge is never sole ground truth: its output is audited against a
+  # human-annotated sample and the agreement rate is reported alongside it.
+  # The validator must not be the same model instance that generated the
+  # solutions being judged.
+  kind: TODO_UNREGISTERED
+  params: {}
+
+evaluation:
+  # Declared in eval_sets/<id>/eval_set.yaml, which says what the set is,
+  # what one scored row counts and which source it comes from. PLURAL: a run
+  # may score several sets and they are reported apart, never merged (D1).
+  eval_sets: ['umath', 'ugmath', 'gal']
+  retrieval_k: [5]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+  # Left unset rather than given a placeholder. The judge-vs-human agreement rate
+  # is reported alongside every judged result, so the sample size is a
+  # methodological commitment. D24 settles who codes (instructor or students,
+  # never the system's author); what is still to be built is the written
+  # protocol and the sampling plan, and the size depends on the annotation
+  # budget.
+  # human_audit_sample_size:
+
+extras:
+  # The external benchmarks the RQ3 procedure reads. Both are prepared by
+  # `scripts/prepare_datasets.py`; their digests and upstream revisions are in
+  # data/MANIFEST.md.
+  #
+  # U-MATH answers the research question. UGMathBench is OPTIONAL and is not a
+  # research question of its own (D22): variant consistency corroborates the
+  # pattern-matching fragility argued in 2.2.2, and is reported as
+  # generalisation evidence beside U-MATH. Comment it out and the run is still a
+  # valid RQ3 run; the two summaries are separate files either way, because D1
+  # forbids a figure spanning two instruments.
+  umath_csv: data/raw/umath_algebra_test.csv
+  ugmath_csv: data/raw/ugmath_linear_algebra_test.csv
+  # Kept absent here for the same reason as in the primary config (D35), and it
+  # must stay in step with it: the two runs differ in the declared tolerance and
+  # in nothing else, or the difference between them stops being the reported
+  # result.
+  # umath_strata: eval_sets/umath/strata.yaml
+  # ugmath_strata: eval_sets/ugmath/strata.yaml

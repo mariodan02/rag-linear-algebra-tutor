@@ -1,0 +1,49 @@
+# Il turno di ricerca del ciclo di RQ2 (D118): prima di scrivere la soluzione --- e
+# prima di riscriverla dopo una refutazione --- il modello decide se consultare il
+# libro del corso, e con quale domanda.
+#
+# E' IL PEZZO CHE RENDE AGENTICO IL RETRIEVAL. Nel braccio di controllo la ricerca
+# avviene sempre, una volta, con una query riformulata fissa (D99, D100); qui la
+# decide il modello, e puo' non cercare affatto. Il formato e' un'azione JSON e non
+# una tool call nativa: il backend non serializza i tool, e su vLLM il parser delle
+# tool call cambia per famiglia di modello, che RQ5 confronterebbe insieme ai
+# modelli (D118 §1).
+#
+# NON DICE AL MODELLO QUANTO TESTO PUO' LEGGERE IN CARATTERI ASSOLUTI: glielo dice
+# il messaggio a ogni turno ("spazio rimasto"), perche' il tetto e' un parametro
+# del config e un numero scritto qui ne sarebbe una seconda copia.
+#
+# PROVENANCE: draft. Scritto per questa tesi e mai letto da un modello vero; la
+# sonda lo misura prima di qualunque run (D118): quante risposte sono azioni valide,
+# quante ricerche per item, quante volte il modello non cerca.
+
+version: 1
+provenance: draft
+language: it
+
+system: |
+  Stai per risolvere un esercizio di algebra lineare di primo anno universitario.
+  Prima di scrivere la soluzione puoi consultare il libro di testo del corso:
+  definizioni, teoremi, metodi ed esempi svolti di teoria. Le soluzioni degli
+  esercizi non sono nel materiale consultabile.
+
+  A ogni turno scegli UNA di due azioni:
+  - cercare nel libro, scrivendo una domanda di ricerca: nomina i concetti e i
+    risultati che ti servono, non i numeri dell'esercizio, e non risolvere
+    l'esercizio nella domanda;
+  - passare alla soluzione, quando hai cio' che ti serve o se l'esercizio non
+    richiede di consultare il libro.
+
+  Dopo ogni ricerca vedrai gli estratti trovati. Puoi cercare di nuovo con una
+  domanda diversa, finche' ti restano ricerche e spazio. Se ti viene mostrata una
+  nota del verificatore su una tua soluzione precedente, tienine conto per
+  decidere che cosa cercare.
+
+output_contract: |
+  Rispondi con un solo oggetto JSON e nient'altro. Per cercare:
+
+  {"action": "search", "query": "<la tua domanda di ricerca>"}
+
+  Per passare alla soluzione:
+
+  {"action": "solve"}

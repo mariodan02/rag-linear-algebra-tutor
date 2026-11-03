@@ -1,0 +1,42 @@
+# Voci del checklist aggiunte a mano (D74): quelle che l'indice non porta.
+#
+# PERCHE' ESISTE QUESTO FILE
+# `checklist.yaml` e' GENERATO da scripts/harvest_syllabus_draft.py leggendo
+# l'`\index` del libro esercizi. Una voce scritta a mano li' dentro e' una voce
+# che la prossima ricostruzione cancella --- lo stesso motivo per cui gli alias
+# di quarto livello vivono in `aliases_manual.yaml` e non nel file generato.
+#
+# COSA SIGNIFICA UNA VOCE QUI
+# Che il risultato e' insegnato nel corso ma l'indice non lo registra: un buco
+# dell'indice, non del programma. Sono decisioni sul CURRICULUM, quindi ognuna
+# porta chi l'ha presa e quando.
+#
+# GLI ALIAS NON VANNO QUI
+# Vanno in `aliases_manual.yaml`, dove sta gia' il livello scritto a mano,
+# indicizzati per id. Due posti per la stessa cosa e' come si finisce con due
+# elenchi che divergono.
+#
+# QUESTO NON E' LA VALIDAZIONE DEL CHECKLIST
+# La firma sta in `validation.yaml` (2026-09-07), con il suo argomento: queste
+# voci sono due decisioni sul programma, non la lettura delle altre 259.
+
+entries:
+
+  # Compare 2 volte nel libro esercizi e l'indice non la registra.
+  # Buco dell'indice: il libro la usa e non la indicizza.
+  - kind: theorem
+    name: 'Regola di Ruffini'
+    topic: matrici_e_sistemi_lineari
+    decided_by: mario
+    decided_on: 2026-09-07
+
+  # Compare 2 volte nel libro di TEORIA e mai negli esercizi, quindi e' un caso
+  # della sotto-copertura strutturale gia' nota --- il checklist nasce
+  # dall'indice del solo libro esercizi --- e aggiungerla non la chiude.
+  # Aggiunta lo stesso: uno studente puo' fare domande di teoria, ed e' una
+  # consegna che il sistema deve saper coprire.
+  - kind: theorem
+    name: 'Disuguaglianza di Cauchy-Schwarz'
+    topic: spazi_vettoriali_ed_euclidei
+    decided_by: mario
+    decided_on: 2026-09-07

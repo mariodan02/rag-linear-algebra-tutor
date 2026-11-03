@@ -1,0 +1,37 @@
+# Le note che il ciclo di RQ2 manda al generatore dopo un verdetto (D114, D118).
+#
+# UN PROMPT, E QUINDI UN ARTEFATTO VERSIONATO: e' testo che il modello legge, e se
+# cambia cambia l'esperimento. Il digest del contenuto entra nella provenance di
+# ogni tentativo.
+#
+# CHE COSA UNA NOTA NON PUO' CONTENERE. Il verificatore, quando refuta, spesso
+# conosce il valore giusto e lo scrive nel suo `detail` ("they are ['0']",
+# "holds exactly for h in [1]"). Passarlo farebbe correggere il CAS e non il
+# modello, e RQ2 attribuirebbe al ciclo una correzione di SymPy (D114). Per
+# questo la nota `refuted` NON HA un segnaposto per il dettaglio: il caricatore
+# rifiuta il file se ne compare uno, e la funzione che la compone non riceve
+# nemmeno il verdetto. Il dettaglio di un'astensione riparabile invece passa:
+# parla della sintassi del claim, non del risultato.
+#
+# Segnaposto ammessi --- `refuted`: {step_number} {statement} {claim};
+# `unreadable`: in piu' {reason} {detail}.
+#
+# PROVENANCE: draft. Scritto per questa tesi e mai letto da un modello vero; la
+# sonda sugli strumenti nuovi lo misura prima di qualunque run (D118).
+
+version: 1
+provenance: draft
+language: it
+
+refuted: |
+  Il verificatore ha REFUTATO il passo {step_number}: l'affermazione che hai
+  formalizzato per quel passo non vale.
+  Passo: {statement}
+  Claim che avevi scritto: {claim}
+  Rivedi il ragionamento da quel passo in poi.
+
+unreadable: |
+  Il claim che avevi scritto per questo passo non e' stato letto dal
+  verificatore ({reason}): {detail}
+  Riscrivi il claim dello stesso passo rispettando la sintassi richiesta. Il
+  passo non cambia.

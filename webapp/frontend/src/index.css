@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "katex/dist/katex.min.css";
+
+/*
+ * One palette, light. Indigo is the accent and nothing else is: the colours of
+ * the CAS outcomes are reserved for the CAS, so an indigo element never reads
+ * as a verdict.
+ *
+ * The five CAS states are five tokens, and ABSTAINED is deliberately neither
+ * green nor red: it means SymPy could not decide, which is not a failure of the
+ * step. A step with no claim is a fifth state, grey and dashed, because SymPy
+ * was never asked.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --color-page: #f7f7fb;
+  --color-surface: #ffffff;
+  --color-line: #e4e4ee;
+  --color-ink: #16162a;
+  --color-muted: #5d5d78;
+  --color-faint: #8c8ca6;
+
+  --color-accent: #4f46e5;
+  --color-accent-soft: #eef0ff;
+  --color-accent-line: #c9ccfb;
+
+  --color-verified: #0f8a5f;
+  --color-verified-soft: #e6f6ef;
+  --color-refuted: #c2334d;
+  --color-refuted-soft: #fcebee;
+  --color-abstained: #56657d;
+  --color-abstained-soft: #eef1f6;
+  --color-error: #a35c00;
+  --color-error-soft: #fdf2e1;
+  --color-noclaim: #9a9ab0;
+  --color-noclaim-soft: #f7f7fa;
+
+  --color-withheld: #6b3fb8;
+  --color-withheld-soft: #f4effd;
+}
+
+/*
+ * Dark: the same roles, redefined. The CAS colours stay recognisably the same
+ * five, lifted for contrast on a dark surface; ABSTAINED stays neutral.
+ */
+:root[data-theme="dark"] {
+  --color-page: #0e0f17;
+  --color-surface: #161823;
+  --color-line: #2a2d3d;
+  --color-ink: #e8e8f2;
+  --color-muted: #a3a5bd;
+  --color-faint: #767991;
+
+  --color-accent: #8b8cf6;
+  --color-accent-soft: #23244a;
+  --color-accent-line: #3d3f7a;
+
+  --color-verified: #4cc79a;
+  --color-verified-soft: #12302a;
+  --color-refuted: #f07186;
+  --color-refuted-soft: #3a1720;
+  --color-abstained: #a7b1c6;
+  --color-abstained-soft: #252a37;
+  --color-error: #e9a84b;
+  --color-error-soft: #36260f;
+  --color-noclaim: #7c7f96;
+  --color-noclaim-soft: #1c1e2a;
+
+  --color-withheld: #b89bf2;
+  --color-withheld-soft: #261c3d;
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--color-page);
+    margin: 0;
+  }
+}
+
+@layer components {
+  /* Section labels: small caps, spaced. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+  }
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+  }
+  /* The book's text: statements and solutions. */
+  .prose-math {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .prose-math p {
+    margin: 0.5rem 0;
+  }
+  .prose-math ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0.5rem 0;
+  }
+  .prose-math li {
+    margin: 0.35rem 0;
+  }
+  .prose-math .katex-display {
+    margin: 0.9rem 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+  }
+}

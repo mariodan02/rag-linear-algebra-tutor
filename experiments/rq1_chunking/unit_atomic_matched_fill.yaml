@@ -1,0 +1,143 @@
+# RQ1 --- Do structure-aware chunking strategies outperform fixed-size chunking on
+# a mathematical course corpus, jointly on retrieval metrics and downstream answer
+# correctness, and does the ranking survive a change of embedding model?
+#
+# This file configures the FILL CONTROL for treatment arm A. The structure-aware arms are separate
+# configs in this directory, differing only in `chunker`, and the embedding-model
+# robustness check is a further set differing only in `embedding_model`. Keeping
+# one file per arm (rather than a sweep block) means every arm has its own config
+# hash and its own manifest, so a result is attributable to a file.
+#
+# Chunking strategy and embedding model interact and are evaluated jointly, never
+# as marginal effects: the corpus is notation-dense and embedding models are
+# trained mostly on prose.
+
+experiment_id: rq1_chunking_unit_atomic_matched_fill
+research_question: rq1
+description: >
+  Arm A at the budget where its chunks are as long as the baseline's, and
+  nothing else changed. It is a control for the one limit the arm's result was
+  reported with, not a strategy anyone proposes.
+
+seed: 0
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+extractor:
+  # `latex`, not `passthrough`. This block used to read `passthrough`, whose own
+  # comment said "No RQ1 number may be produced through it": it assigns UNKNOWN
+  # at confidence 0.0 to everything, so a structure-aware arm would have had no
+  # structure to be aware of and D45's exclusion would have passed vacuously ---
+  # the baseline and the treatment would have differed in two things at once.
+  #
+  # Both GAL books are authored LaTeX, so roles are read from the markup at
+  # confidence 1.0 and the extraction-fidelity confound does not apply to them
+  # (thesis §3.1). The role map is named rather than spelled out because it is
+  # document-specific: `proof` is a WORKED_SOLUTION in the exercise book and a
+  # PROOF in the theory book, and the runner selects per document.
+  kind: latex
+  params:
+    encoding: iso-8859-1
+    role_map_name: exercise_book
+
+chunker:
+# The strategy is D56's; the budget is the control.
+#
+# WHY THIS ARM EXISTS. Arm A lost to the baseline at matched retrieved volume
+# and matched redundancy, and the result was recorded with one stated limit: the
+# greedy packer stops before overshooting, so it fills its budget to about half
+# --- measured across both books at 54%, 51%, 49%, 46%, 42% and 37% for budgets
+# of 1,024 through 3,000. The fill is the policy, not an edge case.
+#
+# So the question the arm's result leaves open is whether it loses because it
+# UNDERFILLS or because of WHERE IT CUTS. At 1,400 characters its mean chunk is
+# 720 against the baseline's 711 at 1,000 --- same length, same volume at the
+# same cut-off, fewer and longer chunks. If the gap closes here, underfill was
+# the cause and the packing rule is what needs work. If it does not, the cut
+# placement is, and the finding is about structure-aware chunking rather than
+# about this implementation of it.
+#
+# 1,400 matches the MEAN, not the median (821 against 1,000), and the mean is
+# the right target: it is what decides how much text a retrieved chunk carries,
+# and therefore what the volume comparison is made of.
+  kind: unit_aware
+  params:
+    max_characters: 1400
+    overlap: 280
+    preserve_couples: false
+    size_unit: characters
+
+embedding_model:
+  # BAAI/bge-m3, pinned. The choice was forced by a measurement rather than
+  # picked: this corpus runs 0.44 tokens per character, so at the severance
+  # grid's larger sizes a 512-token model truncates almost everything ---
+  #
+  #     chunk_size   chunks over 512 tokens
+  #        256                0.0%
+  #        512                0.0%
+  #       1024               11.7%
+  #       2048               98.1%
+  #       4096              100.0%
+  #
+  # and the truncation is ASYMMETRIC ACROSS ARMS, which is the confound D53
+  # names: the sweep would measure how much of each chunk survived tokenisation
+  # and report it as a finding about chunking. bge-m3 reads 8,192 tokens, and
+  # nothing in this corpus reaches that at any size on the grid (max observed
+  # 2,128). Multilingual, and the corpus is Italian.
+  #
+  # The prefixes are EMPTY on purpose, not omitted. The model card is explicit:
+  # "the BGE-M3 model no longer requires adding instructions to the queries",
+  # unlike the E5 family. They are stated rather than defaulted because a
+  # default would silently apply one family's convention to another's model.
+  #
+  # `revision` is the sha of the snapshot actually fetched on 2026-08-30, read
+  # off the local cache. A branch name is refused by the constructor: it would
+  # let the same config mean two different models six months apart, which is the
+  # reproducibility local embedding was chosen for.
+  kind: sentence_transformers
+  params:
+    model_id: BAAI/bge-m3
+    revision: 5617a9f61b028005a4858fdac845db406aefb181
+    query_prefix: ""
+    document_prefix: ""
+    batch_size: 8
+
+retriever:
+  # Exhaustive cosine search (D52). Exact rather than approximate on a validity
+  # argument, not a performance one: an ANN parameter changes *which* chunks come
+  # back, and which chunks come back is what this experiment measures.
+  kind: exact_numpy
+  params:
+    top_k: 10
+
+evaluation:
+  # Declared in eval_sets/<id>/eval_set.yaml, which says what the set is,
+  # what one scored row counts and which source it comes from. PLURAL: a run
+  # may score several sets and they are reported apart, never merged (D1).
+  eval_sets: ['gal']
+  retrieval_k: [1, 3, 5, 10]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  # Relevance judgements, derived from the exercise book's own citations (D55):
+  # the author's `\ref`s state which named result each solution uses, and those
+  # results are what a retriever ought to surface.
+  #
+  # Read the two caveats in the file's header before reporting anything from it.
+  # It is a PROXY --- a result used without being labelled is absent, so recall
+  # measured here is recall against the author's citations. And 25 of 312 items
+  # carry no judgement, for three different reasons; they are excluded from the
+  # sample rather than scored, because `precision_at_k` divides by k and would
+  # give each of them 0.0.
+  #
+  # Keyed on `unit_id`, never on `chunk_id`: a chunk id embeds chunk_size and
+  # overlap, so a judgement written for one arm would be meaningless in the
+  # others --- and comparing arms is the whole experiment.
+  relevance_judgements: eval_sets/gal/relevance.yaml

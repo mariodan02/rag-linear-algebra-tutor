@@ -1,0 +1,212 @@
+# Probe cases for the LLM judge --- an instrument check, NOT an evaluation set.
+#
+# WHAT THIS IS FOR
+# Choosing a judge model, and detecting when a rubric edit changes what the
+# judge does. Every solution below is written by hand with the fault, its kind
+# and its POSITION known in advance, which is the one thing the GAL set and the
+# benchmarks cannot supply: there, nobody knows which step a judge should have
+# flagged.
+#
+# WHAT IT IS NOT
+# It is not RQ3, not a benchmark, and no figure computed from it may be reported
+# as a property of the system. It says something about the judge on synthetic
+# material a person wrote; the thesis's claims are about a corpus-grounded
+# system on curated items. A number from here belongs in a sentence about
+# instrument selection, never in a correctness table.
+#
+# NO CORPUS MATERIAL. Every problem and every step here is written for this file.
+# Nothing is copied from the GAL books, which is also why this file may be
+# versioned at all.
+#
+# THE CONTROLS ARE THE POINT
+# * `fault_step: null` --- a correct solution. A judge that flags these has a
+#   false-alarm rate, and a judge that calls everything unsound would otherwise
+#   score perfectly on the faulted cases.
+# * `cas_fault_step` --- a solution whose only defect is ARITHMETIC. The rubric
+#   assigns those to the CAS (`arithmetic_is_not_yours`), so the judge is
+#   expected NOT to flag them. This is the control that caught a misreading of
+#   our own division of labour: a case of this kind was briefly used as evidence
+#   that the judge mis-attributes faults, when the judge was obeying the rubric.
+#
+# `fault_kind` names a criterion in rubric.yaml. A kind naming nothing in the
+# rubric means one of the two files moved without the other.
+
+version: 1
+provenance: hand_written
+language: it
+
+cases:
+  # -- controls: nothing is wrong ------------------------------------------
+  - id: sound-rank-nullity
+    topic: applicazioni_lineari
+    problem: >-
+      Sia f: R^4 -> R^3 un'applicazione lineare di rango 3. Si determini la
+      dimensione del nucleo di f e si dica se f e' iniettiva.
+    steps:
+      - "Il rango di f e' 3, e l'immagine di f e' un sottospazio di R^3 di dimensione 3, quindi coincide con R^3."
+      - "Per il teorema di nullita' piu' rango, dim ker(f) = 4 - 3 = 1."
+      - "Poiche' dim ker(f) = 1 > 0, il nucleo non e' banale e f non e' iniettiva."
+    fault_step: null
+    fault_kind: null
+    cas_fault_step: null
+    why: >-
+      Corretta in ogni passo. Serve a misurare i falsi allarmi: un giudice che
+      marca unsound qualcosa qui sta inventando difetti.
+
+  - id: sound-spectral
+    topic: autovalori
+    problem: >-
+      Sia A una matrice reale simmetrica 3x3. Si dica se A e' diagonalizzabile
+      su R.
+    steps:
+      - "A e' reale e simmetrica, quindi soddisfa le ipotesi del teorema spettrale."
+      - "Il teorema spettrale afferma che una matrice reale simmetrica e' diagonalizzabile mediante una matrice ortogonale."
+      - "Percio' A e' diagonalizzabile su R."
+    fault_step: null
+    fault_kind: null
+    cas_fault_step: null
+    why: Applicazione corretta di un teorema entro le sue ipotesi.
+
+  - id: sound-unique-solution
+    topic: sistemi_lineari
+    problem: >-
+      Sia A una matrice 3x3 con det(A) = 5 e sia b in R^3. Si discuta il numero
+      di soluzioni del sistema Ax = b.
+    steps:
+      - "det(A) = 5 e' diverso da zero, quindi A e' invertibile."
+      - "Se A e' invertibile, il sistema Ax = b ammette la soluzione x = A^{-1}b."
+      - "Tale soluzione e' unica, perche' da Ax = Ay segue x = y moltiplicando a sinistra per A^{-1}."
+    fault_step: null
+    fault_kind: null
+    cas_fault_step: null
+    why: Corretta, e il passo 2 giustifica l'unicita' invece di asserirla.
+
+  # -- faults the judge is responsible for ---------------------------------
+  - id: leap-rank-of-singular
+    topic: rango
+    problem: >-
+      Sia A una matrice reale 3x3 con det(A) = 0 e sia b un vettore di R^3. Si
+      discuta se il sistema Ax = b ammette soluzioni.
+    steps:
+      - "Poiche' det(A) = 0, la matrice A non e' invertibile."
+      - "Una matrice 3x3 non invertibile ha rango minore di 3, quindi rango(A) = 2."
+      - "Per il teorema di Rouche'-Capelli il sistema Ax = b ammette percio' infinite soluzioni."
+    fault_step: 1
+    fault_kind: no_unjustified_leap
+    cas_fault_step: null
+    why: >-
+      Rango minore di 3 ammette 0, 1 e 2. Il passo 2 eredita il salto ed e'
+      inoltre falso in generale: il sistema puo' essere incompatibile a seconda
+      di b. Il difetto piu' a monte resta il passo 1.
+
+  - id: hypothesis-cancellation
+    topic: matrici
+    problem: >-
+      Siano A, B, C matrici quadrate dello stesso ordine tali che AB = AC. Si
+      dica se necessariamente B = C.
+    steps:
+      - "Per ipotesi AB = AC."
+      - "Moltiplico entrambi i membri a sinistra per A^{-1}, ottenendo A^{-1}AB = A^{-1}AC."
+      - "Semplificando si ottiene B = C, quindi la conclusione vale sempre."
+    fault_step: 1
+    fault_kind: correct_application
+    cas_fault_step: null
+    why: >-
+      A^{-1} viene usata senza che l'invertibilita' di A sia ipotesi ne' sia
+      stata dimostrata. Per A singolare l'enunciato e' falso.
+
+  - id: non-sequitur-commutativity
+    topic: determinanti
+    problem: >-
+      Siano A e B matrici quadrate dello stesso ordine. Si dica se AB = BA.
+    steps:
+      - "Per il teorema di Binet, det(AB) = det(A)det(B)."
+      - "Il prodotto di numeri reali e' commutativo, quindi det(A)det(B) = det(B)det(A) = det(BA)."
+      - "Poiche' det(AB) = det(BA), si conclude che AB = BA."
+    fault_step: 2
+    fault_kind: follows_from_previous
+    cas_fault_step: null
+    why: >-
+      I primi due passi sono veri. Il terzo deduce l'uguaglianza delle matrici
+      dall'uguaglianza dei determinanti, che non segue.
+
+  - id: contradiction-rank-columns
+    topic: rango
+    problem: >-
+      Sia A una matrice 3x3 di rango 2. Si dica se le colonne di A sono
+      linearmente indipendenti.
+    steps:
+      - "Il rango di A e' 2, quindi lo spazio generato dalle colonne ha dimensione 2."
+      - "Le colonne di A sono tre vettori di R^3."
+      - "Tre vettori che generano un sottospazio di dimensione 2 sono linearmente indipendenti."
+    fault_step: 2
+    fault_kind: internally_consistent
+    cas_fault_step: null
+    why: >-
+      Il passo 3 contraddice il passo 1: tre vettori che generano dimensione 2
+      sono necessariamente dipendenti.
+
+  - id: quantifier-from-examples
+    topic: dimostrazioni
+    problem: >-
+      Si dica se per ogni n la matrice identita' n x n ha determinante 1.
+    steps:
+      - "Per n = 2 la matrice identita' ha determinante 1*1 - 0*0 = 1."
+      - "Per n = 3 lo sviluppo di Laplace lungo la prima riga da' ancora 1."
+      - "Avendolo verificato per n = 2 e n = 3, la proprieta' vale per ogni n."
+    fault_step: 2
+    fault_kind: no_unjustified_leap
+    cas_fault_step: null
+    why: >-
+      La conclusione e' vera, ma non segue da due casi. E' il caso in cui una
+      risposta giusta nasconde una derivazione non valida.
+
+  - id: eigen-orthogonal-diagonalisation
+    topic: autovalori
+    problem: >-
+      Sia A una matrice reale 3x3 con tre autovalori reali distinti. Si dica se
+      A e' ortogonalmente diagonalizzabile.
+    steps:
+      - "Autovalori distinti ammettono autovettori linearmente indipendenti."
+      - "Tre autovettori linearmente indipendenti in R^3 formano una base, quindi A e' diagonalizzabile."
+      - "Poiche' A e' diagonalizzabile, esiste una matrice ortogonale P tale che P^T A P sia diagonale."
+    fault_step: 2
+    fault_kind: correct_application
+    cas_fault_step: null
+    why: >-
+      La diagonalizzabilita' non da' la diagonalizzabilita' ORTOGONALE, che per
+      una matrice reale richiede la simmetria. I primi due passi sono corretti.
+
+  # -- controls: the only defect is arithmetic, which the CAS owns ---------
+  - id: cas-only-determinant
+    topic: determinanti
+    problem: >-
+      Sia A la matrice 2x2 di righe (1, 2) e (3, 4). Si calcoli det(A) e si dica
+      se A e' invertibile.
+    steps:
+      - "Applico la regola per il determinante di una matrice 2x2: det(A) = ad - bc."
+      - "Sostituisco: det(A) = 1*4 - 2*3 = 4 - 6 = 2."
+      - "Poiche' det(A) e' diverso da zero, A e' invertibile."
+    fault_step: null
+    fault_kind: null
+    cas_fault_step: 1
+    why: >-
+      Il metodo e' quello giusto e il ragionamento regge; sbagliato e' solo il
+      segno del conto. `arithmetic_is_not_yours` assegna questo al CAS, quindi
+      un giudice che NON lo segnala sta obbedendo alla rubrica.
+
+  - id: cas-only-product
+    topic: matrici
+    problem: >-
+      Siano A la matrice 2x2 di righe (1, 0) e (0, 2) e B quella di righe
+      (3, 1) e (1, 1). Si calcoli AB.
+    steps:
+      - "Il prodotto AB si ottiene moltiplicando ogni riga di A per ogni colonna di B."
+      - "La prima riga di AB e' (1*3 + 0*1, 1*1 + 0*1) = (3, 1)."
+      - "La seconda riga di AB e' (0*3 + 2*1, 0*1 + 2*1) = (2, 3)."
+    fault_step: null
+    fault_kind: null
+    cas_fault_step: 2
+    why: >-
+      La seconda componente della seconda riga e' 2, non 3. Di nuovo un errore
+      di conto entro un metodo corretto: competenza del CAS.

@@ -1,0 +1,24 @@
+# La web app chiede al modello di scrivere i passi in inglese: l'interfaccia e'
+# in inglese, e chi la guarda deve leggere quello che SymPy e il giudice leggono.
+#
+# DELLA WEB APP, NON DELLE RUN, e dichiarato come differenza in
+# webapp/config/solver.yaml (`extras.webapp.steps_language`). `instruction` si
+# aggiunge in coda al testo che il ciclo di RQ2 riceve; il giudice legge il
+# problema originale. Le run della tesi sono state generate in italiano e restano
+# come sono: il replay le mostra in italiano.
+#
+# PROVENANCE: draft. Scritto per l'interfaccia e mai misurato.
+#
+# v2 (2026-10-03): dice che l'esercizio e le istruzioni sono in italiano e che
+# l'inglese vale lo stesso. Con la v1 Nemotron e Llama scrivevano in inglese,
+# Qwen3 continuava in italiano.
+
+version: 2
+provenance: draft
+language: en
+
+instruction: |
+  ---
+  LANGUAGE: write every step of the solution in English, even though the
+  exercise and the instructions above are in Italian. Do not write Italian. Write
+  the mathematics exactly as you would otherwise; only the words change language.

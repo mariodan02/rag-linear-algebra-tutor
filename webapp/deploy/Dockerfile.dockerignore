@@ -1,0 +1,30 @@
+# Only what the public server needs: the system's code, the app, the books, the
+# curated eval sets, the configs and prompts the app reads. Nothing derived.
+**
+!pyproject.toml
+!README.md
+!LICENSE
+!src/**
+!data/MANIFEST.md
+!data/raw/*.tex
+!eval_sets/**
+eval_sets/gal/problems
+eval_sets/gal/solutions
+!experiments/rq2_agentic/config.yaml
+!prompts/**
+!scripts/build_gal_evalset.py
+# What `build.build_solver` borrows from the runners, for an image that builds it.
+!scripts/rq1_retrieval.py
+!scripts/rq1_downstream.py
+!scripts/rq2_agentic.py
+!webapp/pyproject.toml
+!webapp/backend/**
+!webapp/config/**
+!webapp/frontend/**
+webapp/frontend/node_modules
+webapp/frontend/dist
+webapp/frontend/screenshots
+webapp/frontend/test-results
+webapp/frontend/playwright-report
+**/__pycache__
+**/*.pyc

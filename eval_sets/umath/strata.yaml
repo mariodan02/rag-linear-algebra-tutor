@@ -1,0 +1,512 @@
+# U-MATH verifiability stratification --- §2.7.3.
+#
+# FIRMATA il 2026-09-05. `validated_by` and `validated_on` are filled in and
+# `provenance` is `author`, so `evaluation.strata.load_stratification` accepts
+# this file and an RQ3 run against U-MATH can write a correctness table instead
+# of D35's refusal. The seven entries marked for review were read one by one;
+# each carries `# CONFERMATO` next to the argument for its call.
+#
+#
+# PROVENANCE
+#
+# D49. The values below were PROPOSED BY A LANGUAGE MODEL reading each item's
+# statement and `golden_answer`. They are not yet a curation decision.
+#
+# They were NOT derived by a rule. No heuristic over UGMathBench's
+# `answer_type`, over the adapter's `ReferenceKind`, or over what the CAS
+# managed to decide: each of those makes the partition move with something
+# that is not a human judgement, and the module docstring of
+# `evaluation/strata.py` rejects all three. A model reading the items is a
+# fourth thing, neither a rule nor a curation, and it is recorded here rather
+# than hidden --- signing this file without reading it would make
+# `validated_by` state something false.
+#
+#
+# THE QUESTION EACH ENTRY ANSWERS
+#
+# Not "did the CAS manage it?" and not "what shape is the answer?", but: what
+# can be CERTIFIED about this item, in principle, by a system that decides
+# symbolic equality?
+#
+#   fully_verifiable      the asserted answer is a closed-form value,
+#                         expression, matrix or set, and a reference exists to
+#                         compare it against.
+#   partially_verifiable  the answer is a claim in prose that reduces to a
+#                         decidable check. The CAS certifies the FORMALISED
+#                         claim, never the prose that produced it.
+#   not_verifiable        a proof, a statement quantified over an arbitrary
+#                         parameter, or a conceptual explanation. LLM
+#                         validation and human coding only.
+#
+# Three rules were applied throughout, and they are what makes the file
+# reproducible by a second reader:
+#
+#   1. THE STRATUM IS ONE PER ITEM, not per sub-answer. Where an item mixes a
+#      closed-form part with an interpretive one, it takes the WEAKER of the
+#      two --- the same direction as D3's worst-outcome rule, and for the same
+#      reason: an item half of which can be certified is not a certifiable
+#      item. Index 34 is the only case here.
+#   2. A NON-EXISTENCE ANSWER ("None") IS PARTIALLY, not fully. It is a
+#      decidable claim, but there is no reference expression to compare
+#      against, so what is certified is the formalised claim. Indices 64, 83.
+#   3. AN ITEM WHOSE REFERENCE IS ONE VALID ANSWER AMONG MANY IS PARTIALLY.
+#      Comparing for equality against such a reference can REFUTE a correct
+#      answer, which is the failure this thesis exists to prevent. What is
+#      decidable is the property the answer was asked to have. Indices 30,
+#      119, 127.
+#
+# The distribution that came out: 143 fully, 6 partially, 1 not. It is skewed
+# because the U-MATH algebra split is computational throughout; do not read it
+# as a property of the stratification.
+#
+#
+# WHAT IS ANNOTATED BELOW
+#
+# Every entry carries its statement, clipped. Seven carry `# REVIEW` and the
+# argument for the call --- those are the decisions. Others carry `# NB` where
+# the FULLY was not obvious and a later reader would otherwise re-derive the
+# reasoning: multi-valued answers, interval notation, a free parameter, a
+# truncated decimal, an upstream data defect.
+#
+#
+# ADOPTED
+#
+# The seven `# REVIEW` entries were read against the criteria above on
+# 2026-09-05 and confirmed as stated. The three rules that decide them are now
+# recorded in `docs/DECISIONS.md` (D49), which is the answer to "how were
+# items stratified?" --- a defence question.
+#
+# Keys are U-MATH `uuid`s, which is the `item_id` the harness scores under
+# (`evaluation/benchmarks.py`, `load_umath`). Order is by uuid, so the file is
+# stable across regenerations. Only the 150 non-image items appear: the 30
+# carrying a figure are excluded upstream and never scored.
+
+version: 1
+source_csv: data/raw/umath_algebra_test.csv
+provenance: author
+
+validated_by: mario
+validated_on: 2026-09-05
+
+strata:
+  # [  1] Rewrite the quadratic expression $x^2 + \frac{ 2 }{ 3 } \cdot x -…
+  01961276-06fd-4869-8e58-eb15a4eb4034: fully_verifiable
+  # [  2] 1. On a map, the scale is 1/2 inch : 25 miles. What is the actual…
+  029deb6d-6866-4e2d-9d92-3a555ec4de2c: fully_verifiable
+  # [  3] A doctor injects a patient with $13$ milligrams of radioactive dye…
+  # NB --- the wording asks for an "appropriate model", which reads as a
+  #       judgement, but the data determine the formula uniquely. Kept FULLY
+  #       on that ground; if the wording is read as the question, this is
+  #       PARTIALLY.
+  09720053-8865-4ffe-955e-ef9daebd51b2: fully_verifiable
+  # [  4] Find all real solutions of the following equation: $$ \frac{ x }{…
+  09f0d305-d8b8-4a6f-a593-518b403c6cb4: fully_verifiable
+  # [  5] Solve the following equations: 1. $8.6 = 6j + 4j$ 2. $12z - (4z +…
+  09f686b5-fa1b-4bbd-bdc5-71030c3b61e5: fully_verifiable
+  # [  6] Solve the following equations: 1. Five less than twice a number $x…
+  0d3ad896-eab6-4f0c-9265-20ae824c572c: fully_verifiable
+  # [  7] Solve the following equations: 1. $13x + 6 = 6$ 2. $\frac{x}{-4} +…
+  0deb486d-fc94-4e66-a267-22f7bc60d49e: fully_verifiable
+  # [  8] Divide the rational expressions: $$ \frac{ q^2-36 }{ q^2+12 \cdot…
+  0e5a9971-ba63-4edd-be97-016995f50ab3: fully_verifiable
+  # [  9] Divide the rational expressions: $$ \frac{ q^2-16 }{ q^2+8 \cdot q…
+  0f8cbe1f-3952-4c8d-91b5-2f2ee3dbedbe: fully_verifiable
+  # [ 10] An epidemiological study of the spread of a certain influenza stra…
+  10185b4b-6b20-42fa-a5bc-a50510a49033: fully_verifiable
+  # [ 11] Using the Rational Zero Theorem, list all possible rational zeros…
+  # NB --- a finite SET of candidate zeros. Order is insignificant within this
+  #       one answer --- the asymmetry pinned by
+  #       tests/test_verification_answers.py.
+  10885317-f542-4f96-9f87-2fa854f4e4e5: fully_verifiable
+  # [ 12] You sold 4 more than three times as many newspapers this week as l…
+  108e1278-c12b-42ee-aefe-f6eec1047374: fully_verifiable
+  # [ 13] Identify all points of removable discontinuity (singularity) of th…
+  10dd6f8a-e223-4f9c-b3c6-310d5cc5f159: fully_verifiable
+  # [ 14] Find the equations of the following objects: 1. The sphere centere…
+  11009eac-e3ab-4462-9b27-919429198672: fully_verifiable
+  # [ 15] Given the rational function $f(x) = \frac{ 3 \cdot x - 4 }{ x^3 -…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  11e12386-d3f0-475a-a199-05ef0c74ca0f: fully_verifiable
+  # [ 16] A basic cellular package costs $\$30$/mo. for $60$ min of calling,…
+  14a384bf-b5f1-4423-b276-6a3e3054cae8: fully_verifiable
+  # [ 17] Find all real solutions of the following equation: $$ \frac{ 2 }{…
+  # NB --- several roots in one answer: order-insignificant within the answer.
+  16393e13-072d-439a-b975-4363298c4da4: fully_verifiable
+  # [ 18] Solve the inequality $|-6 x-6| \le 1$. Express your answer using i…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  17e5455e-6eec-45ee-8ff2-6ed4855fe878: fully_verifiable
+  # [ 19] An epidemiological study of the spread of a certain influenza stra…
+  1af0e1dd-7848-4c91-a8bd-ef00777094a3: fully_verifiable
+  # [ 20] Rewrite the quadratic expression $x^2 - 9 \cdot x - 22$ by complet…
+  1e67594e-d4d6-420e-8e63-caa6f3d285fa: fully_verifiable
+  # [ 21] Rewrite the quadratic function $h(x) = 2 \cdot x^2 + 12 \cdot x -…
+  1ea61b4b-45e2-493c-8d9a-14357d27796d: fully_verifiable
+  # [ 22] Using the scoring system in the game of Jeopardy (you earn points…
+  213c8058-a2a8-43e2-b8f6-91371fe234b2: fully_verifiable
+  # [ 23] Solve the following equations: 1. $4 a - 15 = -23$ 2. $44 = 5 x -…
+  2210a30a-0583-4c62-8efb-026cf9df28be: fully_verifiable
+  # [ 24] Solve the quadratic equation by completing the square. Show each s…
+  # NB --- several roots in one answer: order-insignificant within the answer.
+  26f9dc9c-b9b4-4a40-9d75-4433f718752a: fully_verifiable
+  # [ 25] Rewrite the quadratic expression $2 \cdot x^2 - 10 \cdot x - 15$ b…
+  28349b87-6fef-4032-a4fa-3293f8f8f962: fully_verifiable
+  # [ 26] The fox population in a certain region has an annual growth rate o…
+  29315747-d98d-4c5c-8399-22390eec8c48: fully_verifiable
+  # [ 27] Find the degree and leading coefficient for the given polynomial $…
+  2aafde85-809f-4cc5-a0e7-ef098bfc2e4c: fully_verifiable
+  # [ 28] Find the solution to the following inequality and express it in in…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  2d167fb0-1096-474b-96fe-75a2a95ddc78: fully_verifiable
+  # [ 29] Find the inverse function of $f(x) = \frac{ 2 \cdot x + 3 }{ 5 \cd…
+  2d2c80a0-257a-411f-ade4-12e1906ab93b: fully_verifiable
+  # [ 30] Write an expression for a rational function with the given charact…
+  # REVIEW --- many functions satisfy the three stated characteristics; the
+  #           reference is one of them, so equality against it can refute a
+  #           correct answer. The decidable claim is "this function has these
+  #           asymptotes and intercepts", which is the formalised claim and
+  #           not the prose.
+  # CONFERMATO 2026-09-05.
+  2fa3efa3-1a87-4757-879d-66fa65c0cf62: partially_verifiable
+  # [ 31] Note that $1 \in (-3,7)$. Think of the solution of the inequality…
+  30b1fff3-c7e8-4443-8b21-ad150fba7da0: fully_verifiable
+  # [ 32] Identify all points of removable discontinuity (singularity) of th…
+  3355c2b6-9095-4bb3-90ef-51b6fb9f3708: fully_verifiable
+  # [ 33] The unit price of an item affects its supply and demand. That is,…
+  3497d594-978a-4c17-9210-5654e5e7023a: fully_verifiable
+  # [ 34] A phone company has a monthly cellular plan, where a customer pays…
+  # REVIEW --- sub-answers 1 and 3 are closed form, sub-answer 2 is an
+  #           interpretation ("the flat monthly fee is 10 and the per-minute
+  #           fee is 0.15"). The stratum is one per item, so the item takes
+  #           the weaker of the two.
+  # CONFERMATO 2026-09-05.
+  3655d579-c27c-463e-8ece-662e1f8a0b02: partially_verifiable
+  # [ 35] Rewrite the quadratic expression $x^2 - 11 \cdot x - 20$ by comple…
+  3934b610-d7c8-4cec-bef7-ed06c0b05391: fully_verifiable
+  # [ 36] Use the fact that the vertex of the graph of the quadratic functio…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  394e56e3-055c-4209-b8b1-1f2283907c2a: fully_verifiable
+  # [ 37] Solve the following compound (double) inequality and write your fi…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  3c7f8f93-bdba-4b7d-8e4a-4908ee1082cd: fully_verifiable
+  # [ 38] Use Descartes’ Rule of Signs to determine the possible number of p…
+  # NB --- Descartes' Rule: the answer is a disjunctive list of counts ("1 or
+  #       3"), decidable by counting sign changes.
+  3d90964b-fc19-4336-ab11-3d7a1f653616: fully_verifiable
+  # [ 39] Use the properties of logarithms to expand the logarithm $\ln\left…
+  4050b38b-62c7-4952-b909-c0012fe5130d: fully_verifiable
+  # [ 40] Multiply the rational expressions and express the product in simpl…
+  405af248-578b-4765-bfd1-52a2223805d6: fully_verifiable
+  # [ 41] Solve the following equations: 1. $-10 c = -80$ 2. $n - (-6) = 12$…
+  429cab49-5ba8-46af-84cc-70f96e481e6a: fully_verifiable
+  # [ 42] Solve the following inequality: $|-12 x-6| \ge 2$. Express your an…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  42ca2f4a-f9f4-4a24-9edf-76a32286a185: fully_verifiable
+  # [ 43] Construct a polynomial $p(x)$ of least degree possible such that i…
+  45a1d7b5-f624-4a83-b813-aa80b29cd088: fully_verifiable
+  # [ 44] The radius of the right circular cylinder is $\frac{ 1 }{ 3 }$ met…
+  47dbe135-6e32-462c-a77d-8581fe5ed596: fully_verifiable
+  # [ 45] Solve the following equations: 1. $\frac{ 3 }{ 4 } (8 x+12)=21$ 2.…
+  490352f2-8fc0-4790-86a9-ff74e119f7b7: fully_verifiable
+  # [ 46] Divide rational expressions and simplify it: $$ \frac{ x^2-4 }{ 2…
+  49e7bb62-d218-413a-a026-fb3d83dd990a: fully_verifiable
+  # [ 47] Rewrite the quadratic expression $x^2 + \frac{ 2 }{ 5 } \cdot x -…
+  4c9566d0-2bc4-4a11-b0ca-36e6a42c2622: fully_verifiable
+  # [ 48] Solve the equation for $x$: $12 - 5 \cdot (x + 3) = 2 \cdot x - 5$
+  4e00e130-7fca-4c2a-8d84-cdd7d0405967: fully_verifiable
+  # [ 49] Using the Rational Zero Theorem, list all possible rational zeros…
+  # NB --- a finite SET of candidate zeros. Order is insignificant within this
+  #       one answer --- the asymmetry pinned by
+  #       tests/test_verification_answers.py.
+  4e4e997a-4e1e-4694-96ec-bffc19506e79: fully_verifiable
+  # [ 50] Multiply the rational expressions and express the product in simpl…
+  50c99276-f6a4-4769-86d3-1c5338bb62b1: fully_verifiable
+  # [ 51] Use synthetic division to find the quotient and remainder. Ensure…
+  551ab8c6-6717-445e-9eb3-a9b72ff35da6: fully_verifiable
+  # [ 52] Solve the following equations: 1. $2 m - 8 = -28$ 2. $\frac{ x }{…
+  57a3be6d-92a6-4afd-9f1e-c15fc64195dc: fully_verifiable
+  # [ 53] Rewrite the quadratic expression $x^2 - 10 \cdot x + 7$ by complet…
+  58e2d06c-dce7-4705-aa36-ca5e519312ac: fully_verifiable
+  # [ 54] Divide rational expressions and simplify it: $$ \frac{ x^2-1 }{ 2…
+  5be9b46e-ff5c-4541-8760-070e946c1791: fully_verifiable
+  # [ 55] Use synthetic division to find the quotient and remainder. Ensure…
+  5db683f0-f16c-40eb-9d74-5b4eeb8da1f0: fully_verifiable
+  # [ 56] For what value of $m$ does the inequality $m \cdot x + 4 \le 2 \cd…
+  630ccb25-22c1-49b5-acca-5ee84f2d1f1e: fully_verifiable
+  # [ 57] Rewrite the quadratic expression $3 + 2 \cdot z - 5 \cdot z^2$ by…
+  6384f2d3-a49e-4db1-a04d-6cb03a14813a: fully_verifiable
+  # [ 58] Divide the rational expressions: $$ \frac{ q^2-9 }{ q^2+6 \cdot q+…
+  66acec6b-4d9c-4bd8-b009-32ee36aefe18: fully_verifiable
+  # [ 59] A falling object travels a distance given by the formula $d = 5 \c…
+  6773e6e9-681b-483f-8c75-43833b81fd8a: fully_verifiable
+  # [ 60] A town's population has been decreasing at a constant rate. In 201…
+  67ca31aa-5290-45c5-9922-f42e135847f7: fully_verifiable
+  # [ 61] Find the formula for an exponential function that passes through t…
+  685d1667-9fd9-4d85-b338-8ad9eed93d40: fully_verifiable
+  # [ 62] Use the vertex $P(h,k) = P(-3,-2)$ and a point $P(x,y) = P(-1,3)$…
+  6c95222e-64ae-4653-9815-9cfd31df92ac: fully_verifiable
+  # [ 63] Add and subtract the rational expressions, and then simplify: $$ \…
+  6ded3bb5-48f9-4882-bab5-147dbdbbf8e1: fully_verifiable
+  # [ 64] What are the intercepts and asymptotes of the function $P(t) = \fr…
+  # REVIEW --- one sub-answer is "None" --- the claim that no x-intercept
+  #           exists. Decidable, but it is a claim about the function, not a
+  #           value to compare against a reference expression.
+  # CONFERMATO 2026-09-05.
+  6e2f7c2f-40c0-498b-8398-22df34f72ca0: partially_verifiable
+  # [ 65] A substance has a half-life of $2.045$ minutes. If the initial amo…
+  # NB --- the wording asks for an "appropriate model", which reads as a
+  #       judgement, but the data determine the formula uniquely. Kept FULLY
+  #       on that ground; if the wording is read as the question, this is
+  #       PARTIALLY.
+  6fbded2f-1451-45fb-b45b-817b52db5081: fully_verifiable
+  # [ 66] A town has an initial population of $53\ 000$. It grows at a const…
+  70213df7-9bd5-40b0-8ee8-80692374e39b: fully_verifiable
+  # [ 67] A town has an initial population of $80\ 000$. It grows at a const…
+  72196b45-ca12-4d25-8f07-dc1dba889917: fully_verifiable
+  # [ 68] Calculate the average rate of change of the function $f(x) = 20 \c…
+  72bf7325-f168-4eca-843c-f1a99eba2924: fully_verifiable
+  # [ 69] Use Descartes’ Rule of Signs to determine the possible number of p…
+  # NB --- Descartes' Rule: the answer is a disjunctive list of counts ("1 or
+  #       3"), decidable by counting sign changes.
+  72f5d1f8-3991-417a-8065-2b5469b8c052: fully_verifiable
+  # [ 70] The radius and height of the right circular cylinder differ by two…
+  # NB --- the reference is a truncated decimal, so certifying it needs a
+  #       numeric tolerance --- and RQ3's primary run sets `tolerance: null`
+  #       (D34). Expect ABSTAINED, which is the measurement and not a
+  #       misclassification.
+  734307ce-146c-4611-8188-1e99a85f7008: fully_verifiable
+  # [ 71] If an investor invests $\$23\ 000$ into two bonds, the first one t…
+  7488ad33-1fbe-467c-afe4-e964b3e99a87: fully_verifiable
+  # [ 72] Solve the following equations: 1. $-t + (5t - 7) = -5$ 2. $21 - 3(…
+  74f2e8e7-1487-4b76-8039-92dab68d4d30: fully_verifiable
+  # [ 73] Newton’s Law of Cooling states that the temperature $T$ of an obje…
+  # NB --- the answer is symbolic rather than numeric; equality is still
+  #       decidable against the reference.
+  75d9bd99-c5d9-4b47-8d12-616de1d6f158: fully_verifiable
+  # [ 74] Subtract the rational expression, then simplify: $$ \frac{ 12 }{ 2…
+  790253e0-8f58-47bc-92b9-ac728a08533a: fully_verifiable
+  # [ 75] The unit price of an item affects its supply and demand. That is,…
+  798ed40f-8175-4491-9920-ae86878a57a9: fully_verifiable
+  # [ 76] Solve the following equations: 1. $6 (m+4) - 2m = -8$ 2. $44 = 4 (…
+  79cc6592-1b0c-4b62-ac57-f7501f01bfae: fully_verifiable
+  # [ 77] Use Descartes’ Rule of Signs to determine the possible number of p…
+  # NB --- Descartes' Rule: the answer is a disjunctive list of counts ("1 or
+  #       3"), decidable by counting sign changes.
+  7ce3adca-6f57-46b9-a522-ebaad3f0a35e: fully_verifiable
+  # [ 78] A formula for the normal systolic blood pressure for a man age $A$…
+  80a14173-80b6-4e3b-ace4-a3ff3b2af70e: fully_verifiable
+  # [ 79] A biologist observes that a certain bacterial colony triples every…
+  83a37faf-1b91-4237-bf28-3ddc2db64ef4: fully_verifiable
+  # [ 80] For what values of $x$ and $y$ does the following expression attai…
+  85de5956-0bf2-4223-96e5-7ef262790fe9: fully_verifiable
+  # [ 81] Find the area of a triangle bounded by the x-axis, the line $f(x)…
+  8a17e27d-7c3c-4939-ba28-be82b61891e1: fully_verifiable
+  # [ 82] 1 cup = 8 fluid oz 1 pint = 2 cups = 16 fl oz 1 quart = 2 pints =…
+  8ad2103d-d747-48b1-b491-43eafe0e61f7: fully_verifiable
+  # [ 83] Admission into an amusement park for $4$ children and $2$ adults i…
+  # REVIEW --- the entire answer is "None": the claim that the system has no
+  #           unique solution. Same shape as the item at index 64, over the
+  #           whole item.
+  # CONFERMATO 2026-09-05.
+  8b3373eb-7660-447d-a3d1-2670f82467d0: partially_verifiable
+  # [ 84] What is the domain of the function $f(x) = \ln\left(\frac{ x+2 }{…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  8bd83256-3c7f-4a4b-ad1f-87f947730691: fully_verifiable
+  # [ 85] Using properties of radicals and the absolute value, simplify the…
+  # NB --- the simplification holds only under x < y < 0, so the check needs
+  #       the assumption declared. Decidable once it is.
+  8cc80a73-8f2b-490b-8f2e-0cf11834ea21: fully_verifiable
+  # [ 86] In 1991, the moose population in a park was measured to be $4360$.…
+  8f690d9e-e47c-419a-a0c6-501cdbbca4e6: fully_verifiable
+  # [ 87] Rewrite the quadratic expression $x^2 - 8 \cdot x + 12$ by complet…
+  90210875-aaa6-4978-a184-5a61920a39af: fully_verifiable
+  # [ 88] The equation $N(t) = \frac{ 500 }{ 1+49 \cdot e^{-0.7 \cdot t} }$…
+  92b966b7-4e50-4d96-9376-c3c6dcb81e4c: fully_verifiable
+  # [ 89] Find the formula for an exponential function that passes through t…
+  94b890f5-893e-44cf-840c-4b1908cfce47: fully_verifiable
+  # [ 90] A statue is to be placed in the center of a park. The area of the…
+  96b205c7-f295-4c1b-8f92-36115708da77: fully_verifiable
+  # [ 91] Find the unit rate for the following: 1. $72.00 in 12 hours 2. 8 s…
+  96fe4430-f908-4203-a29d-19913fae86b4: fully_verifiable
+  # [ 92] A stone is dropped from a $196$-foot platform. Use the formula $h=…
+  9866e840-a797-4beb-8a66-acbe130d9043: fully_verifiable
+  # [ 93] Use synthetic division to find the quotient and remainder. Ensure…
+  9a3d7fe3-6b09-420a-85a4-d0632f7d989c: fully_verifiable
+  # [ 94] Solve the following equations: 1. $7x - 2 = 26$ 2. $2m - 6 = 48$ 3…
+  9ad6ffe7-b508-4a68-9746-b30a1eb37427: fully_verifiable
+  # [ 95] Evaluate the function at the indicated values $f(-3)$, $f(2)$, $f(…
+  # NB --- the answer is symbolic rather than numeric; equality is still
+  #       decidable against the reference.
+  9b7dd008-7121-4165-8981-5241de31a306: fully_verifiable
+  # [ 96] An epidemiological study of the spread of a certain influenza stra…
+  9bbfb3e6-1518-49da-9362-54b35a8e9b43: fully_verifiable
+  # [ 97] Use the Factor Theorem to find all real zeros of the polynomial $p…
+  # NB --- several roots in one answer: order-insignificant within the answer.
+  9bd7e667-4ab8-4346-aabd-178767bb551f: fully_verifiable
+  # [ 98] Find the solution to the following inequality and express it in in…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  9c48f455-8024-45e0-870e-602e81e4e354: fully_verifiable
+  # [ 99] Note that $a^3-b^3=(a-b) \cdot \left(a^2+a \cdot b+b^2\right)$. Us…
+  9c507021-c58a-42b0-8d29-b64581ccf10d: fully_verifiable
+  # [100] Find the zeros of the polynomial function with complex roots: $f(x…
+  # NB --- several roots in one answer: order-insignificant within the answer.
+  9d9a08e8-cb1b-4e73-bdb1-5c8f16ce0448: fully_verifiable
+  # [101] Find two consecutive even numbers whose product is $624$. Use the…
+  # NB --- several roots in one answer: order-insignificant within the answer.
+  9e33d4d5-111e-40d8-947f-1e6745799fb6: fully_verifiable
+  # [102] Perform the indicated operation and express the result as a simpli…
+  # NB --- the reference contains malformed LaTeX (`\cdoti`). A data defect
+  #       upstream, not a stratum question: the asserted answer is still a
+  #       complex number.
+  a2746873-77c8-49fc-97b9-98a814c7f0f1: fully_verifiable
+  # [103] A sky diver jumps from a reasonable height above the ground. The a…
+  a3d65618-5fb7-4674-96dd-b23aa1ecfe58: fully_verifiable
+  # [104] Determine the point(s) where the line $y = m \cdot x$ intersects t…
+  # NB --- the answer carries a free parameter m, but it is a closed form that
+  #       substitutes back into the circle and the line --- unlike index 137,
+  #       nothing is quantified over the parameter.
+  a3d66c89-c806-451b-8a24-006d0d179cf7: fully_verifiable
+  # [105] Consider the equation $25 + 8x + x^2 + y^2 - 10y = 0$. 1. Complete…
+  a5188065-d6c7-41b1-875b-d6511217d604: fully_verifiable
+  # [106] To convert from $x$ degrees Celsius to $y$ degrees Fahrenheit, we…
+  a5621a7e-3e22-421b-9363-cae4747d5c39: fully_verifiable
+  # [107] Rewrite the quadratic expression $2 + z - 6 \cdot z^2$ by completi…
+  a6a2e299-2748-478f-b471-75c40da9448b: fully_verifiable
+  # [108] Find the zeros of the polynomial function with complex roots: $f(x…
+  # NB --- several roots in one answer: order-insignificant within the answer.
+  aa1d7802-dd5b-476c-b14f-4a42e7c3e978: fully_verifiable
+  # [109] Evaluate the expression $\frac{ (3+i)^2 }{ (1+2 \cdot i)^2 }$ and…
+  ac5571b3-1a5f-4cb5-b874-0ec90e7dc14b: fully_verifiable
+  # [110] Solve the following equation for $x$: $3 \cdot x - (x - 4) = 10 +…
+  afc947d1-b4ea-4c8e-9540-0fc72f85b060: fully_verifiable
+  # [111] Solve the following equations: 1. $\frac{ 2 }{ 3 } (6 x+18)=20$ 2.…
+  b28ab25c-39a1-415e-8c6c-5a8cef4b18f1: fully_verifiable
+  # [112] Use the values of $f(x)$ listed in the table below to solve the eq…
+  # NB --- the item supplies a table rather than a formula; the asserted
+  #       answer is still a single value.
+  b78a35bf-86eb-4ed0-8899-09518687eaeb: fully_verifiable
+  # [113] You inherit one hundred thousand dollars. You invest it all in thr…
+  b9ac8e90-d4b9-4750-906c-54109d1396d7: fully_verifiable
+  # [114] Use the Rational Zero Theorem to find the real solution(s) of the…
+  # NB --- two questions in one field (the candidate set, then the actual
+  #       zeros); both closed form.
+  bbe52c80-dc6a-4752-8fa2-e540fdd12adb: fully_verifiable
+  # [115] Solve the following equations: 1. $8 s - (8 + 6 s) = 20$ 2. $34 =…
+  bc24c3db-73a9-4f4d-84c9-58dcebd518f9: fully_verifiable
+  # [116] Find the solution to the following inequality and express it in in…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  be5b328d-cd61-45c8-97bf-93d2e3f5c525: fully_verifiable
+  # [117] Use the Remainder Theorem to find the remainder when dividing $5 \…
+  bfd92140-56a4-4cd9-a0d4-c99aef34eb24: fully_verifiable
+  # [118] Use Descartes’ Rule of Signs to determine the possible number of p…
+  # NB --- Descartes' Rule: the answer is a disjunctive list of counts ("1 or
+  #       3"), decidable by counting sign changes.
+  c1fc8501-1c68-469f-a8b9-22b27702d1c8: fully_verifiable
+  # [119] Write an expression for a rational function with the given charact…
+  # REVIEW --- same construction as the item at index 30.
+  # CONFERMATO 2026-09-05.
+  c251e922-18a0-40d3-a506-3a4d6f32a485: partially_verifiable
+  # [120] Perform the indicated operation and express the result as a simpli…
+  c7fcefca-8951-42f5-99b4-83026cbb571f: fully_verifiable
+  # [121] Solve the following inequality: $-5 x^2 + 10 x + 15 \le 0$. Expres…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  c89f34ab-0533-4173-aba0-76f2b2800224: fully_verifiable
+  # [122] To convert from $x$ degrees Fahrenheit to $y$ degrees Celsius, we…
+  c8dc16e5-519c-4ebe-9432-d1f13b782008: fully_verifiable
+  # [123] A local band sells out for their concert. They sell all 1175 ticke…
+  c9fab8b1-59aa-4e6f-9428-ef2aa6679b28: fully_verifiable
+  # [124] Luna is going bowling. Shoe rental costs $3 and the lane costs $2…
+  ca5b0525-4e4c-4698-8367-146ba9ca18e3: fully_verifiable
+  # [125] Use the Rational Zero Theorem to find the real solution(s) for the…
+  # NB --- a finite SET of candidate zeros. Order is insignificant within this
+  #       one answer --- the asymmetry pinned by
+  #       tests/test_verification_answers.py.
+  cac53af9-3149-4ea9-b0c9-13b6a9d9a18f: fully_verifiable
+  # [126] The unit price of an item affects its supply and demand. That is,…
+  cd1538cc-ca04-4235-819e-b0d2b3542eb2: fully_verifiable
+  # [127] Write an expression for a rational function with the given charact…
+  # REVIEW --- same construction as the item at index 30.
+  # CONFERMATO 2026-09-05.
+  ce97eb96-8d97-4889-97b8-deb2bb3023a4: partially_verifiable
+  # [128] Solve the quadratic equation by completing the square. Show each s…
+  # NB --- several roots in one answer: order-insignificant within the answer.
+  d4f54a6b-e604-4bf3-8782-acbc409ea7d2: fully_verifiable
+  # [129] Evaluate the expression $\frac{ (2+i) \cdot (4-2 \cdot i) }{ (1+i)…
+  d5fcba67-c072-4cb0-8f4d-9da61c993923: fully_verifiable
+  # [130] Solve the following equations: 1. $\frac{ 3 }{ 4 } (x+9) = 15$ 2.…
+  d6ec8d67-1fdb-4d5b-ba6c-40d38b33cabb: fully_verifiable
+  # [131] Recall the formula for calculating the magnitude of an earthquake,…
+  d8e23310-2d6a-4413-9633-55f92b63775c: fully_verifiable
+  # [132] Find the solution to the following inequality and express it in in…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  d906874a-47e3-404c-9e09-885002ec79f3: fully_verifiable
+  # [133] Divide rational expressions and simplify it: $$ \frac{ x^2-9 }{ 3…
+  da7e571f-2201-495c-a7df-955283c258ef: fully_verifiable
+  # [134] Add and subtract the rational expressions, and then simplify: $$ \…
+  db0e5db4-a7a3-45e3-abc6-9ae4b77fcf97: fully_verifiable
+  # [135] Let $f(x) = \frac{ 1 }{ x }$. Find the number $b$ such that the av…
+  e09be213-4d6a-4283-860d-c2f57bdaf5d4: fully_verifiable
+  # [136] Solve the following equations: 1. $-15c = -75$ 2. $-8 + r = 27$ 3.…
+  e1380c07-189c-47d2-92c7-e5456c086a22: fully_verifiable
+  # [137] Determine all rational values of $x$ at which $y = \sqrt{x^2 + x +…
+  # REVIEW --- the answer is a parametrisation over an arbitrary rational q,
+  #           not a value. §2.7.3 places statements quantified over an
+  #           arbitrary parameter outside symbolic reach. Arguably PARTIALLY:
+  #           the parametrisation can be substituted and checked for a
+  #           generic q. Reviewed 2026-08-24 and left at NOT.
+  # CONFERMATO 2026-09-05 --- re-read, the 2026-08-24 call stands.
+  e8395a31-7b69-4c48-a257-c31ad220222f: not_verifiable
+  # [138] 1. On a map, the scale is 1.5 inches : 20 miles. If two cities are…
+  e96b0661-863a-46a1-9573-432fb705ee4b: fully_verifiable
+  # [139] Find an exponential function that passes through the points: | $x$…
+  ea099411-f1fd-44e5-b9db-54271bc9afd6: fully_verifiable
+  # [140] 1 cup = 8 fluid oz 1 pint = 2 cups = 16 fl oz 1 quart = 2 pints =…
+  ecc3ece9-4782-446c-a583-bf68cbb20da0: fully_verifiable
+  # [141] Find the area of a triangle bounded by the x-axis, the line $f(x)…
+  ef10d9c3-512a-450c-af52-3c11bd8c7b53: fully_verifiable
+  # [142] The population $P$ of a koi pond over $x$ months is modeled by the…
+  ef891729-6f14-49d4-9e8b-5359940d9704: fully_verifiable
+  # [143] Find the area of a triangle bounded by the x-axis, the line $f(x)…
+  efa9f4b4-8a9e-4f58-9671-8a0e93572e95: fully_verifiable
+  # [144] Solve the equation for $x$: $$ \frac{ 3 }{ \log_{2}(10) }-\log_{10…
+  f1efd818-8385-44fb-ac8f-8bf513dfc2e8: fully_verifiable
+  # [145] Given the rational function $f(x) = \frac{ x^2-1 }{ x^3+9 \cdot x^…
+  # NB --- the answer is a set in interval notation. Decidable as set
+  #       equality, provided the adapter reads intervals and does not hand
+  #       the string to a scalar parser.
+  f29b52bc-52d0-49f7-977d-cf9effc0cd00: fully_verifiable
+  # [146] Use the vertex $P(h,k) = P(-4,-5)$ and a point $P(x,y) = P(-2,7)$…
+  f395b144-92c4-40f4-8eb6-84b365bd4f7c: fully_verifiable
+  # [147] Rewrite the quadratic expression $2 \cdot x^2 - 6 \cdot x - 9$ by…
+  f85314b7-0e73-481b-aadb-9b48f8cf8fbc: fully_verifiable
+  # [148] Find the dimensions of the box whose length is twice as long as th…
+  f8d9c275-c54e-423d-b660-60beec9f19d0: fully_verifiable
+  # [149] The radius of the right circular cylinder is $\frac{ 1 }{ 3 }$ met…
+  # NB --- the reference is a truncated decimal, so certifying it needs a
+  #       numeric tolerance --- and RQ3's primary run sets `tolerance: null`
+  #       (D34). Expect ABSTAINED, which is the measurement and not a
+  #       misclassification.
+  f9e23b20-cd31-4e53-bba3-62353f283cd3: fully_verifiable
+  # [150] When hired at a new job selling electronics, you are given two pay…
+  fcbb2928-b8f4-4a3c-9fd8-1e095d95bd28: fully_verifiable

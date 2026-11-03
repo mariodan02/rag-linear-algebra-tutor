@@ -1,0 +1,209 @@
+# Didactic-quality rubric --- DRAFT (D123).
+#
+# WHAT THIS IS. The grid a generated solution is coded against for the didactic
+# dimension, the third of the three the thesis measures. Chapter 2 commits the
+# work to a specific instrument: the eleven-indicator, expert-coded framework of
+# \citet{schorcht2026onesize}, three families, each indicator coded
+# dichotomously --- 1 present, 0 absent. That chapter is submitted and frozen,
+# so the instrument is not a choice being made here; what is decided here is how
+# it is APPLIED to this corpus and to this system.
+#
+# WHAT IT IS NOT, AND THIS IS THE CAVEAT THAT TRAVELS WITH EVERY FIGURE.
+# `schorcht2026onesize` is NOT in this repository: there is no PDF set here, and
+# the bibliography holds the entry, not the paper. So the eleven definitions
+# below were NOT transcribed from the study. They were reconstructed from the
+# description in Chapter 2 (§2.9.3) and then written out for matrix-dense
+# content, which the study never covered. `provenance: draft` says exactly that,
+# and `load_didactic_rubric` refuses this file unless the caller declares it
+# accepts a draft --- the shape D26 gave the provisional checklist, D37 the
+# attribution cues and D50 the notational rubric.
+#
+# The consequence for the thesis, stated rather than softened: a figure scored
+# against this file is comparable with the published baseline only as far as the
+# reconstruction is faithful, and nobody here can check that against the source.
+# Flip `provenance` to `baseline_transcribed` after reading the paper, and say
+# in the chapter which indicators moved.
+#
+# THE ONE EXTENSION THAT IS THIS THESIS'S OWN (D123). The baseline codes a
+# solution as a whole. This system emits SOLUTIONS MADE OF STEPS, verifies steps
+# and regenerates from a step, so a grid that only sees the whole would be blind
+# to what the architecture actually changes. Five indicators are therefore coded
+# PER STEP: a solution's score for them is the share of its steps that carry the
+# element, and the solution-level 0/1 the baseline wants is recovered by the
+# `solution_rule` below. The other six are properties of the whole
+# explanation and stay there --- coding "alternate approaches" per step would
+# ask of one line what only a solution can answer.
+#
+# WHAT IS NOT CODED HERE. Correctness of the mathematics is NOT a didactic
+# judgement in this thesis: the CAS decides it where it reaches (D1, D3) and the
+# validator where it does not, per stratum and never merged. The `correctness`
+# indicator below therefore keeps the baseline's meaning --- whether the
+# solution PRESENTS itself as correct and complete, i.e. states a final answer
+# and does not contradict itself --- and a coder never re-adjudicates the
+# mathematics. Where the two disagree, that disagreement is a result (a solution
+# that reads as complete and is refuted is exactly the failure profile Chapter 2
+# calls most dangerous), not an error to reconcile.
+
+version: didactic-v1
+provenance: draft
+
+reconstructed_from: docs/chapters/02_sota.tex, section 2.9.3
+reconstructed_on: "2026-09-19"
+baseline_entry: schorcht2026onesize
+
+# How a per-step indicator becomes the solution-level 0/1 the baseline codes.
+# MAJORITY, not "any step": with "any", a twelve-step solution carrying one
+# justified step would score the same as one where every step is justified, and
+# the indicator would stop separating anything. The per-step share is reported
+# beside it and is the finer measurement; the 0/1 exists for comparability.
+solution_rule: majority_of_steps
+
+indicators:
+  # --- Content-related quality: three indicators, adopted unchanged -----------
+  - id: specificity
+    family: content
+    scope: step
+    definition: >-
+      The step is specific to the problem's own objects: it names the matrix,
+      the system, the parameter or the subspace it operates on, rather than
+      describing the procedure in general terms.
+    coder_guidance: >-
+      Present when a reader could tell which problem the step belongs to from
+      the step alone. "We compute the determinant of A" is specific; "one
+      computes the determinant" is not. A step that restates the general rule
+      AND applies it to the problem's objects counts as present.
+    linear_algebra_note: >-
+      Numbers alone do not make a step specific: a bare matrix with no statement
+      of what is being done with it fails this indicator and usually `clarity`.
+
+  - id: clarity
+    family: content
+    scope: step
+    definition: >-
+      The step can be followed: what is being done, to what, and what comes out
+      of it are all readable, and the notation is not left to be guessed.
+    coder_guidance: >-
+      Absent when a symbol appears without ever being introduced, when a result
+      is asserted with no operation named, or when the step needs a later step
+      to be understood. Long is not the same as clear; a one-line step can be
+      clear. Do not penalise correct-but-terse notation the course itself uses.
+    linear_algebra_note: >-
+      Row operations are the common case: "R2 - 2R1" is clear, a matrix that has
+      silently changed between two lines is not.
+
+  - id: correctness
+    family: content
+    scope: solution
+    definition: >-
+      The solution presents itself as complete and internally consistent: it
+      reaches a final answer to the question asked and does not contradict
+      itself along the way.
+    coder_guidance: >-
+      This is a PRESENTATION judgement, not a mathematical one. Do not check the
+      arithmetic, do not consult the CAS verdicts, and do not mark it absent
+      because the answer is wrong: that is measured by the other two
+      instruments, and re-adjudicating it here would make the didactic figure a
+      second, weaker correctness figure. Absent when no final answer is stated,
+      when the question has several parts and some are unanswered, or when two
+      statements in the solution cannot both hold.
+
+  # --- Process-related quality: three indicators, inherited ------------------
+  - id: strategy
+    family: process
+    scope: step
+    definition: >-
+      The step says WHY it is taken, not only what it does: it names the rule,
+      the theorem, the definition or the goal that licenses it.
+    coder_guidance: >-
+      Present when the step carries a justification a student could reuse ---
+      "the rank is 2 BECAUSE the reduced matrix has two non-zero rows". Absent
+      when the step is a bare computation or an assertion. The justification
+      need not be correct to be present; correctness is not coded here.
+    linear_algebra_note: >-
+      Naming the method once at the head of a block (for example "we use Gaussian
+      elimination") licenses the block's mechanical steps: mark those present,
+      and judge the steps that CHANGE method on their own.
+
+  - id: representation
+    family: process
+    scope: step
+    definition: >-
+      The step uses a representation that carries the reasoning --- a matrix, a
+      system written out, a diagram in words, a table of cases --- rather than
+      prose alone where a representation would show the structure.
+    coder_guidance: >-
+      Present when the representation is used, not merely mentioned. A step that
+      writes the augmented matrix and operates on it is present; a step that says
+      "consider the augmented matrix" and then argues in prose is not.
+
+  - id: reflection
+    family: process
+    scope: solution
+    definition: >-
+      The solution looks back at its own result: it checks it, interprets it, or
+      states what it means for the question asked.
+    coder_guidance: >-
+      Present for a verification ("substituting back gives the original
+      system"), a sanity statement ("the rank cannot exceed 3"), or an
+      interpretation of the answer. A restatement of the answer is not
+      reflection.
+
+  # --- Pedagogical-contextual quality: five indicators, the study's own ------
+  - id: call_for_action
+    family: pedagogical
+    scope: solution
+    definition: >-
+      The solution addresses the learner directly with something to do: an
+      exercise to try, a case to check, a step to reproduce.
+    coder_guidance: >-
+      Present only for an instruction to the reader. The first person plural of
+      a derivation ("we now compute") is not a call for action.
+
+  - id: situation
+    family: pedagogical
+    scope: solution
+    definition: >-
+      The solution frames the problem in a context: where this result is used,
+      what it is for, or which part of the course it belongs to.
+    coder_guidance: >-
+      Present for a framing sentence, absent for a solution that begins directly
+      with the computation. Naming the topic counts; naming only the operation
+      does not.
+
+  - id: common_mistakes
+    family: pedagogical
+    scope: solution
+    definition: >-
+      The solution names a mistake a student is likely to make here, or a trap
+      in the problem.
+    coder_guidance: >-
+      Present when the warning is explicit and specific to this problem
+      ("careful: the system is compatible only for k different from 1"). A
+      generic exhortation to be careful is absent.
+
+  - id: alternate_approaches
+    family: pedagogical
+    scope: solution
+    definition: >-
+      The solution mentions another route to the same result, whether or not it
+      carries it out.
+    coder_guidance: >-
+      Present for a named alternative ("the same rank follows from the
+      determinant of the 3x3 minors"). Absent when only one path is given.
+
+  - id: citation
+    family: pedagogical
+    scope: step
+    definition: >-
+      The step refers explicitly to the course material: a theorem or definition
+      by name or number, a chapter, a result of the textbook.
+    coder_guidance: >-
+      Present for an explicit reference to material outside the solution itself.
+      A reference to an earlier step of the same solution is not a citation.
+    linear_algebra_note: >-
+      This indicator is the one the baseline reports as reliably elicited by RAG
+      prompting, so it is the indicator most directly comparable across this
+      thesis's arms; it is also detected automatically, and independently, by
+      `evaluation/attribution.py` (D37). Code it by hand anyway: the two figures
+      are a check on each other, and a disagreement between them is a result
+      about the detector, not about the solution.

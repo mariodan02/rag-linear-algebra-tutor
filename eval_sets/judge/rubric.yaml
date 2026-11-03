@@ -1,0 +1,121 @@
+# Rubric for the LLM judge (RQ3, the instrument that covers what the CAS cannot).
+#
+# PROVENANCE: draft. These criteria were written for this thesis, not adopted
+# from a published protocol and not validated against human annotation. A number
+# scored under this file is a number *about this file* until D24's annotation
+# protocol exists and judge-versus-human agreement has been measured on an
+# audited sample. `load_rubric` refuses it unless the caller says so.
+#
+# WHY IT IS AN ARTEFACT AND NOT A STRING IN THE CODE
+# The rubric is the instrument. Two runs scored under different wordings are not
+# comparable, and a wording that lives in a docstring changes without a version
+# changing. `version` below is recorded in every ValidationReport's provenance.
+#
+# v2 (2026-08-20): added `attribute_to_the_first_step`.
+#
+# The rule stands on this observation: on a three-step solution whose SECOND
+# step draws an unjustified conclusion (a singular 3x3 matrix "therefore has
+# rank 2", when 0, 1 and 2 are all possible), meta/llama-3.3-70b-instruct
+# marked that step sound and marked the third one unsound. RQ3 compares judge
+# and CAS **step by step**, so a fault filed under a later index reads as a
+# disagreement that never happened.
+#
+# It was first justified by a different observation, and that one was wrong:
+# the case planted an ARITHMETIC error (det computed as 2 where it is -2), and
+# `arithmetic_is_not_yours` below assigns exactly that to the CAS. A judge
+# marking such a step sound is obeying this rubric, not failing it, and citing
+# it as evidence of mis-attribution was a misreading of our own division of
+# labour. The rule survives the correction; the evidence for it changed.
+#
+# Note also what the corrected case shows: on the reasoning error, two stronger
+# models (nvidia/nemotron-3-super-120b-a12b, openai/gpt-oss-120b) attribute it
+# to the right step, and llama-3.3-70b-instruct still does not. One case is not
+# a measurement --- it is the reason to build one.
+
+version: 2
+provenance: draft
+language: en
+
+# What the judge is asked to decide, in the words the prompt uses.
+task: |
+  You are assessing a worked solution to a university-level linear algebra
+  exercise. Decide, for each numbered step, whether the reasoning in that step
+  is SOUND: whether it follows from what precedes it and from correct linear
+  algebra.
+
+  The solution may be written in Italian or English. Judge the mathematics, not
+  the language, the style, or the presentation.
+
+# The criteria, in the order the prompt presents them. `id` is stable and is
+# what a future agreement study will key on; the text may be reworded only by
+# bumping `version`.
+criteria:
+  - id: follows_from_previous
+    text: >-
+      The step's conclusion follows from the previous steps and from the
+      problem's own data. A step that asserts something true in general but not
+      derived here is NOT sound.
+  - id: correct_application
+    text: >-
+      Any definition, theorem or algorithm invoked is applied within its
+      hypotheses (e.g. an inverse taken of a matrix not shown to be invertible,
+      a rank-nullity argument on a map between spaces of unstated dimension).
+  - id: no_unjustified_leap
+    text: >-
+      No step silently skips a derivation that carries the argument. Routine
+      arithmetic may be compressed; a case distinction, a choice of basis, or a
+      claim of linear independence may not.
+  - id: internally_consistent
+    text: >-
+      The step does not contradict an earlier step, the problem statement, or
+      itself.
+  - id: attribute_to_the_first_step
+    text: >-
+      Attribute a fault to the EARLIEST step that contains it, never to a later
+      step that inherits it. If step 2 computes a value incorrectly and step 4
+      reasons from that value, step 2 is unsound and step 4 is judged only on
+      whether its own reasoning follows from what it was given. Marking step 2
+      sound while saying in step 4's rationale that step 2 was wrong is the one
+      thing this rubric forbids outright: each step's verdict is compared with
+      an independent check of that same step, so a fault filed under the wrong
+      index reads as a disagreement that never happened.
+
+# Read this way, and no other way. The judge is NOT a calculator.
+scope:
+  - id: arithmetic_is_not_yours
+    text: >-
+      Do NOT verify numerical or symbolic computation. A determinant, an
+      eigenvalue or a matrix product is checked by a computer algebra system,
+      and your opinion about it would be recorded in the same column as a
+      certification. If a step is nothing but a computation, judge only whether
+      the computation was the right one to perform, and say so in the rationale.
+  - id: abstain_is_allowed
+    text: >-
+      If you cannot decide a step on the information given, return null for that
+      step rather than guessing. An abstention is recorded as an abstention and
+      costs nothing; a guess is recorded as a judgement.
+  - id: evidence_is_context
+    text: >-
+      Retrieved course material may be supplied. It is context for what the
+      solution had available, not a standard of correctness: a step that
+      contradicts the retrieved text may still be sound, and a step that echoes
+      it may still be wrong.
+
+# The response contract. The judge parses this shape and nothing else; anything
+# that does not match yields an abstention, never a guess.
+output_contract: |
+  Reply with a single JSON object and no other text:
+
+  {
+    "steps": [
+      {"step_index": <int>, "is_sound": true | false | null,
+       "confidence": <number between 0 and 1, or null>,
+       "rationale": "<one or two sentences>"}
+    ],
+    "overall_is_sound": true | false | null,
+    "rationale": "<one or two sentences about the solution as a whole>"
+  }
+
+  Include exactly one entry per step you were shown, using the step_index given.
+  Mark unsound the earliest step that contains a fault, not a later one that
+  inherits it.

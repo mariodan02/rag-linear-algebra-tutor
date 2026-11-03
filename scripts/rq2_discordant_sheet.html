@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RQ2, item discordanti</title>
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script><script src="../katex/auto-render.min.js"></script>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#dddcd6;--acc:#2f5d8a}
+@media (prefers-color-scheme:dark){:root{--bg:#191917;--fg:#e8e6e0;--mut:#9b9990;--card:#23231f;--bd:#3a3a35;--acc:#8ab4e0}}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px}
+main{max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:16px;margin:16px 0}
+pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,monospace;margin:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:800px){.cols{grid-template-columns:1fr}}
+ol{padding-left:1.6em;margin:.4em 0}li{margin:.3em 0}
+.code{font-weight:700;color:var(--acc)}
+.q{border-top:1px solid var(--bd);margin-top:10px;padding-top:8px}
+label{margin-right:12px;white-space:nowrap}
+textarea{width:100%;box-sizing:border-box;min-height:3em;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:4px}
+input[type=number]{width:4em}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--bd);display:flex;gap:12px;flex-wrap:wrap;align-items:center;z-index:2}
+button{font:inherit;padding:4px 10px}
+details summary{cursor:pointer;color:var(--mut)}
+.done{color:#3a8a3a}
+</style></head><body><main>
+<h1>RQ2: le 45 soluzioni su cui il validatore discorda</h1>
+<p>Per ogni esercizio ci sono due soluzioni, A e B. Una viene dal ciclo, l'altra dalla pipeline fissa; quale sia è nella chiave, da non aprire prima di aver finito. Per ognuna la domanda è quella del validatore: <b>la soluzione intera è corretta?</b> Un passo sbagliato la rende non corretta anche se la risposta finale è giusta. Se non è corretta, scrivi il numero del primo passo sbagliato. Il lavoro si salva nel browser da solo; alla fine premi «Scarica CSV».</p>
+<nav><span id="prog"></span><button onclick="dl()">Scarica CSV</button></nav>
+<div id="root"></div>
+</main>
+<script>
+const D=__DATA__;
+const K='rq2disc-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};prog()}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function sol(d,x){
+  const k=d.code+x, v=S[k]||{};
+  return `<div><h3>Soluzione ${x}</h3><ol start="0">${d[x].map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  <div class="q"><b>Corretta?</b><br>
+  ${['sì','no','non so'].map(o=>`<label><input type="radio" name="${k}" value="${o}" ${v.v===o?'checked':''} onchange="S['${k}']=Object.assign(S['${k}']||{},{v:this.value});save()"> ${o}</label>`).join('')}
+  <br>Primo passo sbagliato: <input type="number" min="0" value="${v.p??''}" onchange="S['${k}']=Object.assign(S['${k}']||{},{p:this.value});save()">
+  <textarea placeholder="note" onchange="S['${k}']=Object.assign(S['${k}']||{},{n:this.value});save()">${esc(v.n||'')}</textarea></div></div>`}
+document.getElementById('root').innerHTML=D.map(d=>`<section class="card" id="${d.code}">
+<h2><span class="code">${d.code}</span></h2>
+<b>Esercizio</b><pre>${esc(d.problem)}</pre>
+${d.book?`<details><summary>Soluzione del libro</summary><pre>${esc(d.book)}</pre></details>`:''}
+<div class="cols">${sol(d,'A')}${sol(d,'B')}</div></section>`).join('');
+function prog(){let n=0;for(const d of D)for(const x of 'AB')if((S[d.code+x]||{}).v)n++;document.getElementById('prog').innerHTML=`<span class="${n==90?'done':''}">${n} / 90 soluzioni codificate</span>`}
+prog();
+function q(s){return '"'+String(s??'').replace(/"/g,'""')+'"'}
+function dl(){let r=['codice,soluzione,corretta,primo_passo_sbagliato,note'];for(const d of D)for(const x of 'AB'){const v=S[d.code+x]||{};r.push([d.code,x,v.v,v.p,v.n].map(q).join(','))}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'}));a.download='codifica_rq2_discordanti.csv';a.click()}
+try{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}
+</script></body></html>

@@ -1,0 +1,50 @@
+# I MODELLI DI CHI USA LA PAGINA, sul server pubblico (`LINALG_SOLVER_OWN_MODELS=1`).
+# Nessuna cifra della tesi viene da qui: e' l'interfaccia, non un braccio misurato.
+#
+# Il solver e' quello di `solver.yaml` (indice, prompt, ciclo, tetti, CAS), costruito
+# sul server stesso; cambiano solo CHI SCRIVE e CHI GIUDICA, per una domanda alla
+# volta e con la chiave di chi chiede (`webapp/backend/linalg_solver/own_models.py`).
+# Una sezione per fornitore, nell'ordine in cui la pagina li offre; il nome della
+# sezione e' quello che la domanda manda come `generator`.
+#
+# Il giudice di default e' quello fisso della tesi (D111), lo stesso id su entrambi:
+# i verdetti restano confrontabili con le run. La pagina lo puo' cambiare.
+
+openrouter:
+  base_url: https://openrouter.ai/api/v1
+  judge: nvidia/nemotron-3-super-120b-a12b
+  # Il primo e' quello proposto; la pagina accetta qualunque id del fornitore.
+  suggested:
+    - google/gemini-3.8-flash
+    - openai/gpt-6.1-terra
+    - deepseek/deepseek-v3.2
+    - qwen/qwen3-235b-a22b-2507
+    - meta-llama/llama-3.3-70b-instruct
+    - moonshotai/kimi-k3
+    - nvidia/nemotron-3-super-120b-a12b
+  # Piu' largo dei 120 s del nodo: un modello con ragionamento su un'API condivisa
+  # puo' metterci minuti per una soluzione lunga.
+  timeout_s: 300.0
+  retries: 2
+  # OpenRouter dice a una chiave quanto le resta (`/key`, `/credits`).
+  credit: true
+
+# build.nvidia.com: gratuito con una chiave, limitato in richieste al minuto invece
+# che in soldi. E' l'endpoint con cui RQ3 ha giudicato con Nemotron.
+nvidia:
+  base_url: https://integrate.api.nvidia.com/v1
+  judge: nvidia/nemotron-3-super-120b-a12b
+  suggested:
+    - deepseek-ai/deepseek-v4.1-flash
+    - moonshotai/kimi-k2.6
+    - nvidia/nemotron-3-ultra-550b-a55b
+    - mistralai/mistral-large-4-1t-a52b
+    - z-ai/glm-5.3-flash
+    - minimaxai/minimax-m3.1-flash
+    - google/gemma-4-31b-it
+    - nvidia/nemotron-3-super-120b-a12b
+  timeout_s: 300.0
+  # Un 429 (troppe richieste al minuto) si ritenta con attese 1, 2, 4... s
+  # (`chat_backend`): sei tentativi coprono circa un minuto, la finestra del limite.
+  retries: 6
+  credit: false

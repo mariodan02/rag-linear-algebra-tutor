@@ -1,0 +1,41 @@
+# La validazione del checklist --- chi ha vouchato le voci, quando, e su che base.
+#
+# PERCHE' STA IN UN FILE SUO
+# `checklist.yaml` e' GENERATO da scripts/harvest_syllabus_draft.py, e una riga
+# scritta a mano li' dentro e' una riga che la prossima ricostruzione cancella.
+# E' lo stesso motivo per cui `eval_sets/gal/strata.yaml` sta fuori da
+# `items.yaml` (D49): la generazione e la curazione sono due cose, e mescolarle
+# significa perdere la seconda al primo rebuild. Il costruttore legge questo file
+# e ne stampa i campi nel checklist.
+#
+# COSA CAMBIA QUANDO E' COMPILATO
+# `load_checklist` smette di rifiutare il file, e un'invocazione fuori checklist
+# diventa un risultato SUL SISTEMA invece che, possibilmente, un buco
+# dell'elenco. E' esattamente cio' che D26 dice di non dare per scontato, quindi
+# il campo `basis` sotto non e' decorativo: dice su quale argomento poggia.
+
+version: 1
+provenance: instructor
+validated_by: mario
+validated_on: '2026-09-07'
+academic_year: null
+
+# L'ARGOMENTO, e i suoi limiti. Da leggere prima di citare una cifra di
+# conformita' al syllabus.
+basis: >-
+  Le 261 voci sono raccolte dall'indice autoriale del libro esercizi, scritto
+  dalla docente del corso (Giovannina Albano) per quel corso. L'autore della
+  tesi, che il corso lo ha seguito, dichiara che il corso le insegna tutte.
+
+  QUESTO NON E' LA DOCENTE CHE FIRMA, ed e' il limite da dichiarare accanto a
+  ogni cifra finche' non lo fa. D26 avverte di due cose distinte, e l'argomento
+  ne chiude una sola. La SOTTO-CORRISPONDENZA sulle formulazioni resta: il
+  matcher lavora su nomi e alias, e un alias mancante gonfia le violazioni.
+  La SOVRA-COPERTURA e' quella che l'argomento contesta --- un libro di testo
+  copre piu' di una singola erogazione --- e la contesta perche' questo libro e'
+  stato scritto per questa erogazione. Vale finche' l'assunzione regge: un libro
+  puo' includere per completezza cio' che non esamina, e nessuno ha verificato
+  che non lo faccia.
+
+  Da sostituire con la lista corretta della docente quando esiste: allora
+  `validated_by` porta il suo nome e questo paragrafo si accorcia.

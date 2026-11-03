@@ -1,0 +1,28 @@
+# The public solver on a VPS, behind the host's own reverse proxy (nginx, Caddy…),
+# which should terminate HTTPS and forward to 127.0.0.1:8765.
+#
+#   cp webapp/deploy/.env.example webapp/deploy/.env    # then fill it in
+#   docker compose -f webapp/deploy/docker-compose.yml up -d --build
+#
+# `network_mode: host` so the container reaches the reverse SSH tunnel, which
+# the author's laptop opens on the VPS's own 127.0.0.1:8766 during a live window
+# (webapp/scripts/vps_tunnel.sh). The app itself listens on 127.0.0.1 only.
+services:
+  solver:
+    build:
+      context: ../..
+      dockerfile: webapp/deploy/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      UVICORN_HOST: 127.0.0.1
+      UVICORN_PORT: "8765"
+    volumes:
+      # The recorded runs, copied from the laptop (results/ is not in git).
+      - ${RESULTS_DIR:-./results}:/results:ro
+      # The node's API key, written here by vps_tunnel.sh while a window is open.
+      - ${LIVE_DIR:-./live}:/run/solver:ro
+    read_only: true
+    tmpfs:
+      - /tmp

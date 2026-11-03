@@ -1,0 +1,10 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# ...except the corpus sources, which are byte-pinned by the SHA-256 in
+# data/MANIFEST.md and which every character offset the pipeline computes
+# indexes. The two books are ISO-8859-1 with CRLF, so normalising line endings
+# on checkout would shift every offset, change every figure Chapter 3 quotes,
+# and make the manifest's digests fail on a fresh clone --- the exact corruption
+# the extractor refuses to risk by never guessing an encoding.
+data/raw/** -text -diff

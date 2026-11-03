@@ -1,0 +1,173 @@
+# RQ1 --- THE EMBEDDING-MODEL ROBUSTNESS CHECK.
+#
+# The third clause of RQ1's question: "does the ranking survive a change of
+# embedding model?" These four files are `experiments/rq1_chunking/` with one
+# block replaced --- `embedding_model` --- and nothing else, so a difference
+# between the two directories is attributable to the encoder.
+#
+# THE WHOLE SET IS RE-RUN, never one arm. Vectors are not comparable across
+# models, so a table mixing the two embedders compares two things at once; and
+# for the same reason every cell has to come from one allocation on one device,
+# which is what the retrieval sweep already established.
+#
+# The reported query formulation is `statement` (D79), as in the chunking half.
+#
+# RQ1 --- Do structure-aware chunking strategies outperform fixed-size chunking on
+# a mathematical course corpus, jointly on retrieval metrics and downstream answer
+# correctness, and does the ranking survive a change of embedding model?
+#
+# This file configures the BASELINE arm. The structure-aware arms are separate
+# configs in this directory, differing only in `chunker`, and the embedding-model
+# robustness check is a further set differing only in `embedding_model`. Keeping
+# one file per arm (rather than a sweep block) means every arm has its own config
+# hash and its own manifest, so a result is attributable to a file.
+#
+# Chunking strategy and embedding model interact and are evaluated jointly, never
+# as marginal effects: the corpus is notation-dense and embedding models are
+# trained mostly on prose.
+
+experiment_id: rq1_embedder_baseline_fixed
+research_question: rq1
+description: >
+  Fixed-size chunking baseline. Structure-blind character windows; the boundary
+  damage it causes is recorded per chunk and is the comparison's dependent
+  variable alongside retrieval metrics.
+
+seed: 0
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+extractor:
+  # `latex`, not `passthrough`. This block used to read `passthrough`, whose own
+  # comment said "No RQ1 number may be produced through it": it assigns UNKNOWN
+  # at confidence 0.0 to everything, so a structure-aware arm would have had no
+  # structure to be aware of and D45's exclusion would have passed vacuously ---
+  # the baseline and the treatment would have differed in two things at once.
+  #
+  # Both GAL books are authored LaTeX, so roles are read from the markup at
+  # confidence 1.0 and the extraction-fidelity confound does not apply to them
+  # (thesis §3.1). The role map is named rather than spelled out because it is
+  # document-specific: `proof` is a WORKED_SOLUTION in the exercise book and a
+  # PROOF in the theory book, and the runner selects per document.
+  kind: latex
+  params:
+    encoding: iso-8859-1
+    role_map_name: exercise_book
+
+chunker:
+  kind: fixed_size
+  params:
+    # Starting point, not a tuned value. The grid over chunk_size/overlap is not
+    # decided; whichever grid is chosen must be recorded as separate configs.
+    chunk_size: 1000
+    overlap: 200
+    size_unit: characters
+
+embedding_model:
+  # Snowflake/snowflake-arctic-embed-l-v2.0, pinned. THE SECOND MODEL, and the
+  # reason this directory exists: RQ1 asks whether the ranking of the arms
+  # "survives a change of embedding model", and until these configs existed all
+  # six declared `BAAI/bge-m3`. The question is not cosmetic --- this corpus is
+  # notation-dense and embedders are trained mostly on prose, so chunking and
+  # embedding interact and are evaluated jointly, never as marginal effects.
+  #
+  # CHOSEN THE WAY D53 CHOSE THE FIRST (and recorded as D87): by measuring
+  # truncation on this corpus,
+  # not by reputation. Fraction of chunks the model would cut, over four budgets
+  # and both books (`scripts/rq1_embedder_evidence.py`):
+  #
+  #     model                                context   256    512   1024   2048
+  #     BAAI/bge-m3                            8192    0%     0%     0%     0%
+  #     intfloat/multilingual-e5-large          512    0%     0%   7.8%  46.2%
+  #     Alibaba-NLP/gte-multilingual-base      8192    0%     0%     0%     0%
+  #     Snowflake/snowflake-arctic-embed-l-v2  8192    0%     0%     0%     0%
+  #
+  # D53 RECORDS 11.7% AND 98.1% for the same model at 1,024 and 2,048, and the
+  # two are not in conflict: that measurement predates D54, when a chunk filled
+  # its budget. Region-wise exclusion fragments the stream, so the median chunk
+  # at a 2,048 budget is about 1,060 characters --- roughly 485 tokens, which
+  # sits just under a 512-token limit. The disqualification survives the smaller
+  # figure: 46.2% of chunks cut at one budget and none at another is exactly the
+  # asymmetry across arms that the criterion refuses.
+  #
+  # `multilingual-e5-large` is the obvious contrast --- the other big
+  # multilingual family --- and it is DISQUALIFIED BY THE ARGUMENT THAT CHOSE
+  # bge-m3: it truncates asymmetrically across RQ1's arms, so the comparison
+  # would measure tokenisation and report it as chunking.
+  #
+  # Between the two survivors, this one is taken because it does NOT require
+  # `trust_remote_code`, while `gte-multilingual-base` does. That flag executes
+  # code fetched from the Hub; pinnable to a revision, but still arbitrary code
+  # inside a pipeline that has to be reproducible months later, and bge-m3 needs
+  # none. A second model should not introduce that cost.
+  #
+  # THE TOKENIZER IS THE SAME (XLM-R) for all four candidates, measured at 0.458
+  # tokens per character each. Stated as a property and not a coincidence: the
+  # comparison isolates the ENCODER. A model with a different tokenizer would
+  # confound the two.
+  #
+  # THE PREFIXES ARE ASYMMETRIC, and read off the model rather than assumed:
+  # its `config_sentence_transformers.json` declares `{"query": "query: "}` and
+  # nothing for documents. bge-m3 wants neither. This is exactly the case D53
+  # names --- a default would apply one family's convention to the other in
+  # silence --- which is why the constructor requires both explicitly.
+  # DUE PROPRIETA' VERIFICATE CARICANDOLO, non lette dalla scheda del modello.
+  #
+  # La DIMENSIONE e' 1.024, la stessa di bge-m3, quindi i due indici hanno la
+  # stessa forma e il confronto non porta dentro anche un cambio di
+  # dimensionalita'. Il contesto e' 8.192, che e' cio' che la tabella sopra
+  # assume.
+  #
+  # E NORMALIZZA COMUNQUE, come bge-m3: `_encode` chiede
+  # `normalize_embeddings=False` e i vettori tornano con norma 1,0000, perche'
+  # il modulo finale del modello e' un `Normalize`. Il commento in
+  # `retrieval/embeddings.py` dice che un embedder senza quel modulo onorerebbe
+  # la richiesta e la frase tornerebbe vera: questo non e' quel modello, e
+  # scriverlo qui evita che il cambio di embedder venga letto come la prova.
+  kind: sentence_transformers
+  params:
+    model_id: Snowflake/snowflake-arctic-embed-l-v2.0
+    revision: ac6544c8a46e00af67e330e85a9028c66b8cfd9a
+    query_prefix: "query: "
+    document_prefix: ""
+    batch_size: 8
+
+retriever:
+  # Exhaustive cosine search (D52). Exact rather than approximate on a validity
+  # argument, not a performance one: an ANN parameter changes *which* chunks come
+  # back, and which chunks come back is what this experiment measures.
+  kind: exact_numpy
+  params:
+    top_k: 10
+
+evaluation:
+  # Declared in eval_sets/<id>/eval_set.yaml, which says what the set is,
+  # what one scored row counts and which source it comes from. PLURAL: a run
+  # may score several sets and they are reported apart, never merged (D1).
+  eval_sets: ['gal']
+  retrieval_k: [1, 3, 5, 10]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  # Relevance judgements, derived from the exercise book's own citations (D55):
+  # the author's `\ref`s state which named result each solution uses, and those
+  # results are what a retriever ought to surface.
+  #
+  # Read the two caveats in the file's header before reporting anything from it.
+  # It is a PROXY --- a result used without being labelled is absent, so recall
+  # measured here is recall against the author's citations. And 25 of 312 items
+  # carry no judgement, for three different reasons; they are excluded from the
+  # sample rather than scored, because `precision_at_k` divides by k and would
+  # give each of them 0.0.
+  #
+  # Keyed on `unit_id`, never on `chunk_id`: a chunk id embeds chunk_size and
+  # overlap, so a judgement written for one arm would be meaningless in the
+  # others --- and comparing arms is the whole experiment.
+  relevance_judgements: eval_sets/gal/relevance.yaml

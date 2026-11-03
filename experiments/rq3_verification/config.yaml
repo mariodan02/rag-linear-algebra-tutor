@@ -1,0 +1,347 @@
+# RQ3 --- Does step-level SymPy verification detect errors that LLM-based
+# validation misses, on the strata where it applies? What fraction of errors falls
+# outside symbolic reach?
+#
+# Both instruments run over the same solutions; their outputs are compared, never
+# merged. Note that the second half of the question is answered by the ABSTAINED
+# rate, which is why abstention carries a reason (AbstentionReason) rather than
+# being folded into "incorrect".
+#
+# Open question (docs/DECISIONS.md, D24): annotator independence for the RQ3
+# ground truth. The human coding below is the binding schedule constraint on
+# this experiment.
+
+experiment_id: rq3_symbolic_vs_judge
+research_question: rq3
+description: >
+  Step-level CAS verification and LLM validation applied to the same solutions.
+  Reported per verifiability stratum and per instrument; no cross-instrument
+  aggregate exists.
+
+seed: 0
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+llm_backend:
+  # `chat_completions` names a WIRE PROTOCOL, not a provider. Nothing in the
+  # pipeline learns who answered, which is what keeps RQ5's comparison valid;
+  # moving to another host, or to a server on this machine, is editing
+  # `base_url` here and nothing else.
+  #
+  # An open-weight model served over an API: the MODEL is open-source, the
+  # HOSTING is commercial. RQ5 varies the model, not who runs it, and the text
+  # has to say so or the pairing reads as a contradiction.
+  kind: chat_completions
+  params:
+    # NVIDIA's OpenAI-compatible endpoint. Verified against
+    # docs.api.nvidia.com/nim/reference/llm-apis, not recalled.
+    base_url: https://integrate.api.nvidia.com/v1
+    # Chosen on the probe set, re-run 2026-08-24 over all four candidates:
+    #
+    #   python scripts/judge_probe.py experiments/rq3_verification/config.yaml \
+    #       --model <id> --csv <out>.csv
+    #
+    # `eval_sets/judge/probes.yaml` declares 11 cases: 6 carrying a reasoning
+    # fault at a known step, 3 sound (the controls that catch a judge which
+    # flags everything), 2 whose only defect is arithmetic and therefore the
+    # CAS's to find, not the judge's.
+    #
+    #   model                              localised  false   CAS  unreach  median  wall
+    #   nvidia/nemotron-3-super-120b-a12b  6/6 of 6     0/3    2/2     0/11   12.3s   2m23
+    #   meta/llama-3.3-70b-instruct        4/6 of 6     0/3    1/2     0/11   24.1s   5m09
+    #   nvidia/llama-3.3-nemotron-...-49b  5/5 of 6     0/3    0/1     2/11   47.6s  26m13
+    #   openai/gpt-oss-120b                3/3 of 6     0/2    1/2     4/11   16.9s  45m09
+    #
+    # READ THE `unreach` COLUMN BEFORE THE FIRST ONE. A rate is taken over the
+    # cases a model actually answered, so the last two rows are flattered by
+    # their own failures: gpt-oss-120b localised every fault it saw and never
+    # saw four of them, each lost to `did not answer within 120.0s` with the
+    # retries exhausted. The summary printed "3/3" until `summarise` was made to
+    # carry the probe file's declared total beside the rate --- a model failing a
+    # third of the set read as the best of the four.
+    #
+    # nvidia/nemotron-3-super-120b-a12b is kept, now on every column rather than
+    # on one case: it is the only candidate that localises all six faults, the
+    # only one that leaves both CAS cases to the CAS, it raises no false alarm,
+    # it loses nothing, and it is twice to twenty times faster than the rest.
+    #
+    # Latency is not a detail: at 12.3 s the 462 scored items are about 1.6 h, at
+    # 47.6 s over 6. A model losing a third of its calls does not run long, it
+    # stops.
+    #
+    # WHAT THIS SUPERSEDES. Until this run the choice rested on ONE hand-written
+    # case (a singular 3x3 matrix concluded to have rank 2), with 17 s / 46 s /
+    # 118 s recorded beside it, and a working note said nemotron-3-super had
+    # since proved "the least reliable of the endpoint, timing out while
+    # llama-3.3-70b answered". That observation was true the day it was made and
+    # is not a property of the model: re-measured over a declared case set it is
+    # the most reliable of the four. A single observation of a shared endpoint
+    # measures the endpoint that afternoon.
+    #
+    # WHAT THIS IS NOT. Eleven synthetic cases, written by hand, with the fault
+    # and its position known in advance. They SELECT AN INSTRUMENT; they do not
+    # measure the system, and no figure above may enter the thesis as a result
+    # (D1). All four respected the JSON contract, so the abstention risk that
+    # ruled out reasoning models did not materialise --- every loss above is a
+    # network timeout, not a malformed reply.
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    # The NAME of an environment variable, never the key: this file is
+    # versioned. Export it in the shell that launches the run.
+    api_key_env: NVIDIA_API_KEY
+    # Left unset deliberately. RQ4 treats the context window as a declared
+    # experimental parameter, so it belongs here as a figure read off the
+    # provider's model card --- not guessed, and not asked of the server at run
+    # time, which would put a number nobody wrote down inside a result. RQ4
+    # cannot use this backend until someone fills it in.
+    # context_window_tokens:
+    timeout_s: 120.0
+    # Measured, not guessed: the first live call to this endpoint came back 503
+    # `ResourceExhausted: Worker local total request limit reached (20/16)` and
+    # the same request succeeded seconds later. Over 462 items a run with no
+    # retry ends at the first saturation and discards everything before it.
+    #
+    # Only transient failures are re-asked (408/409/425/429/5xx and a connection
+    # that did not open); a rejected key answers 401 now and 401 in four
+    # seconds, and re-sending it would delay the error rather than change it.
+    # Backoff is 1s, 2s, 4s.
+    retries: 3
+
+agent:
+  # Il produttore delle soluzioni che gli altri due stage valutano. Due chiamate:
+  # la prima scrive i passi in prosa, la seconda prova a tradurre ogni passo in un
+  # CLAIM_JSON che il CAS possa certificare (D48).
+  #
+  # NESSUN RETRIEVAL. Gli stage `embedding_model` e `retriever` non hanno nulla di
+  # registrato, quindi questo risolve dalla conoscenza propria del modello. E' il
+  # braccio di controllo di RQ1, non il sistema di cui parla la tesi, e ogni cifra
+  # che ne esce deve dirlo.
+  #
+  # NESSUN CICLO verifica-e-rigenera: quello e' cio' che RQ2 misura, e va costruito
+  # con il suo braccio di controllo, non fuso qui dentro.
+  kind: prompted
+  params:
+    # Artefatti versionati, come la rubrica del giudice: un prompt e' parte
+    # dell'architettura che RQ5 tiene fissa, e due modelli confrontati sotto
+    # formulazioni diverse non sono confrontati a parita' di niente. Nel config
+    # hash entra il digest del CONTENUTO, non il percorso.
+    solve_prompt_path: prompts/generation/solve.yaml
+    formalise_prompt_path: prompts/generation/formalise.yaml
+    # Richiesto finche' i due prompt dichiarano `provenance: draft`. Come per la
+    # rubrica, il flag e' il punto: mette per iscritto, nella configurazione, che
+    # lo strumento non e' ancora stato validato.
+    allow_draft_prompts: true
+    temperature: 0.0
+    # MISURATO, non alzato a occhio (2026-09-05). Con 4.096 lo smoke da dieci
+    # item del set GAL ha perso 4 soluzioni su 10 per troncamento --- e una
+    # soluzione troncata viene scartata, non scorata. Rilanciando quei quattro
+    # item con un budget largo, chiedono 3.803, 4.977, 5.423 e 9.478 token di
+    # completamento; i due che passavano ne usavano 2.112 e 3.986.
+    #
+    # 16.384 e' circa 1,7 volte il massimo osservato. Il tetto giusto non e'
+    # quello che non tronca mai --- non esiste, la lunghezza non e' limitata ---
+    # ma quello sotto cui il troncamento e' raro E MISURATO: il tasso resta una
+    # cifra riportata, che e' cio' che D48 chiedeva prima di toccare questo
+    # numero.
+    max_output_tokens: 16384
+    # Stessa evidenza del validator qui sotto: l'endpoint applica davvero
+    # `response_format`, e il parsing di fase A e' altrettanto stretto.
+    json_mode: true
+    # `false` spegne la fase B: soluzione in prosa, ogni passo al giudice, nulla
+    # al CAS. E' un braccio di controllo utile e un default disastroso --- svuota
+    # la colonna su cui gira RQ3.
+    formalise: true
+
+verifier:
+  # Registered. `SympyVerifier` dispatches every `ClaimKind` except `OTHER`,
+  # which abstains with UNSUPPORTED_CLAIM_KIND by design and is counted --- so
+  # the gap shows up in the abstention breakdown rather than as a silent
+  # absence. No count is written here on purpose: the number this comment used
+  # to carry (28) was wrong while `supported_claim_kinds()` returned 32, and a
+  # hand-copied figure in a versioned config is a thing to remove rather than to
+  # correct. What keeps the claim true is
+  # `test_verification_dispatch.py::test_only_the_catch_all_kind_remains_unsupported`,
+  # which asserts the set against the enum.
+  kind: sympy
+  params:
+    # All three are REPORTED EXPERIMENTAL PARAMETERS. There are no defaults in
+    # the code: a threshold that lives in a library becomes a hidden constant
+    # inside every number it produced (D16). Each is chosen below *with the
+    # evidence that chose it*, because "chosen and defended in the text" means
+    # the defence has to exist somewhere, and the config is where a reader
+    # checking a run will look first (D34).
+    #
+    # tolerance: how far a value may sit from the reference and still count as a
+    #   rounding rather than an error. `null` means exact-or-nothing, under which
+    #   0.333 against 1/3 is REFUTED. Any other value creates a band that
+    #   ABSTAINS, on the grounds that whether this course accepts three
+    #   significant figures is a didactic convention and not a question the CAS
+    #   can settle.
+    #
+    #   CHOSEN: null for the primary run, so that VERIFIED means *exactly right*
+    #   --- which is what distinguishes a certification from a judgement. The
+    #   band is not discarded, it is moved into a second run
+    #   (rq3_verification_tolerance) whose only difference is a declared
+    #   tolerance, and **the difference between the two runs is the reported
+    #   result**: it says how much of the refuted mass is rounding rather than
+    #   error. A single fixed band would have buried that number inside every
+    #   certified figure instead (D34).
+    tolerance: null
+    # seconds: the budget for deciding one claim. A simplification that overruns
+    #   abstains with TIMEOUT; it is not evidence of an error. Note the limit
+    #   recorded in D16: SIGALRM is delivered at Python bytecode boundaries, so
+    #   work inside a C extension is not interrupted promptly.
+    #
+    #   CHOSEN: 10.0 seconds. Measured, not guessed: the slowest single check in
+    #   the whole verification suite runs in 0.09 s, so this is ~100x the worst
+    #   observed on corpus-scale claims. It is sized for the pathological case
+    #   (a simplification that will not terminate), not the typical one, and a
+    #   run that hits it often is reporting something about its claims rather
+    #   than about the budget.
+    seconds: 10.0
+    # max_entries: the largest entrywise matrix comparison attempted at all. A
+    #   claim may legitimately declare a 10^6 x 10^6 matrix; enumerating 10^12
+    #   entries is unbounded work arriving from model output. Exceeding it
+    #   abstains -- the size of the claim, not its truth, is what could not be
+    #   handled.
+    #
+    #   CHOSEN: 1024 entries (32x32). Grounded in the corpus rather than picked:
+    #   the largest matrix in either GAL book is 7x5 = 35 entries, and 6 of 1,299
+    #   top-level array environments (0.46%) exceed 25. A cap at ~30x the corpus maximum
+    #   cannot bind on legitimate course work, which is the property that matters
+    #   --- a bound that abstained on real exercises would report the instrument's
+    #   limit as the corpus's difficulty. Counted from the raw sources (D34); no versioned script emits these counts.
+    max_entries: 1024
+
+validator:
+  # The LLM judge is never sole ground truth: its output is audited against a
+  # human-annotated sample and the agreement rate is reported alongside it.
+  # The validator must not be the same model instance that generated the
+  # solutions being judged.
+  #
+  # It is handed the `llm_backend` above by the runner, not built from a second
+  # configuration: a run has one model and its manifest must not be able to
+  # disagree with itself about which one answered (D46).
+  kind: rubric
+  params:
+    # The instrument itself, versioned. A wording change is a different
+    # measurement, which is why it is a file with a version rather than a string
+    # in the code, and why `rubric_sha256` --- not this path --- enters the
+    # config hash.
+    rubric_path: eval_sets/judge/rubric.yaml
+    # REQUIRED while the rubric declares `provenance: draft`, and the flag is the
+    # point: these criteria were written for this thesis, adopted from no
+    # published protocol and validated against no human annotation (D24). Any
+    # number produced under them is a number ABOUT them. Remove this line once
+    # the rubric is validated and its provenance flips.
+    allow_draft_rubric: true
+    # Decoding lives here rather than on the backend: it is a property of how
+    # this instrument asks, not of the endpoint. It was on the backend stanza
+    # before and would have failed at construction --- `ChatCompletionsBackend`
+    # takes no `temperature`.
+    temperature: 0.0
+    # ACCESO SU EVIDENZA, non per prudenza. Gli 11 casi del set sonda, tre
+    # ripetizioni ciascuno, contro questo endpoint:
+    #
+    #                        senza json_mode   con json_mode
+    #   difetti localizzati        6/6              6/6
+    #   falsi allarmi              0/3              0/3
+    #   casi instabili             5/11             2/11
+    #
+    # Stessi verdetti, meno della meta' dell'instabilita', e i due casi che
+    # restano instabili sono quelli di confine sul territorio del CAS. Riprodurre
+    # con: scripts/judge_probe.py <config> --repeat 3 [--json-mode].
+    #
+    # Vale la pena ricordare perche' non basta uno schema: `response_format` di
+    # tipo `json_schema` viene accettato da questo endpoint SENZA ERRORE e
+    # ignorato --- la risposta torna in prosa. Solo `json_object` e' applicato.
+    json_mode: true
+    # `seed` is deliberately absent. A hosted endpoint may reject an unknown
+    # field outright, and one that accepts it treats it as best-effort, so
+    # setting it here would claim a reproducibility this configuration does not
+    # have. What a re-run reproduces is recorded instead: model_id,
+    # served_model, rubric version and the decoding actually sent.
+    max_output_tokens: 4096
+
+evaluation:
+  # Declared in eval_sets/<id>/eval_set.yaml, which says what the set is,
+  # what one scored row counts and which source it comes from. PLURAL: a run
+  # may score several sets and they are reported apart, never merged (D1).
+  eval_sets: ['umath', 'ugmath', 'gal']
+  retrieval_k: [5]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+  # Left unset rather than given a placeholder. The judge-vs-human agreement rate
+  # is reported alongside every judged result, so the sample size is a
+  # methodological commitment. D24 settles who codes (instructor or students,
+  # never the system's author); what is still to be built is the written
+  # protocol and the sampling plan, and the size depends on the annotation
+  # budget.
+  # human_audit_sample_size:
+
+extras:
+  # The external benchmarks the RQ3 procedure reads. Both are prepared by
+  # `scripts/prepare_datasets.py`; their digests and upstream revisions are in
+  # data/MANIFEST.md.
+  #
+  # U-MATH answers the research question. UGMathBench is OPTIONAL and is not a
+  # research question of its own (D22): variant consistency corroborates the
+  # pattern-matching fragility argued in 2.2.2, and is reported as
+  # generalisation evidence beside U-MATH. Comment it out and the run is still a
+  # valid RQ3 run; the two summaries are separate files either way, because D1
+  # forbids a figure spanning two instruments.
+  umath_csv: data/raw/umath_algebra_test.csv
+  ugmath_csv: data/raw/ugmath_linear_algebra_test.csv
+  #
+  # The curated verifiability stratification of each benchmark (D35). Correctness
+  # is reported per (stratum, instrument) and never aggregated (D1), and the
+  # partition is fixed when an item is curated (§2.7.3) --- it cannot be derived
+  # from what the CAS managed to decide without making the partition move with
+  # the instrument's performance.
+  #
+  # NAMED, since 2026-09-05. Both files carry `provenance: author` and a
+  # signature: `eval_sets/umath/strata.yaml` covers all 150 scored items,
+  # `eval_sets/ugmath/strata.yaml` all 1,488 scored variants. The seven and
+  # twenty-one entries each file marked for review were read one at a time and
+  # each carries `# CONFERMATO` beside the argument for its call, which is what
+  # makes the partition reproducible by a second reader rather than asserted.
+  #
+  # (This comment said "LEFT ABSENT... naming one here would only move the
+  # refusal" until today. A proposal is not a curation, and the two must not be
+  # confused in either direction --- which is why this stayed commented out
+  # for as long as it did and not merely left to fail.)
+  #
+  # `provenance: author`, not `instructor`: the strata were read and signed by
+  # the thesis author, same as GAL below (D49, §2.7.3).
+  #
+  umath_strata: eval_sets/umath/strata.yaml
+  ugmath_strata: eval_sets/ugmath/strata.yaml
+  #
+  # The course's own evaluation set. U-MATH says whether the finding holds in
+  # general; this says whether it holds where the system is actually grounded,
+  # which is what the thesis claims. Reported in its own files, never merged:
+  # "correct" means a different thing here (the final step's claims are *true*)
+  # than on a benchmark (they *match the stored answer*), because the GAL set
+  # keeps no parsed reference answer (D36).
+  #
+  # NAMED, since 2026-09-04. `eval_sets/gal/strata.yaml` is signed: all 312
+  # items carry a stratum, the signature is copied into `items.yaml` by the
+  # builder (D49), and `load_gal_items` accepts the set. The thirteen entries
+  # the curation marked for review were read one at a time and each carries the
+  # argument for its call beside it, which is what makes the partition
+  # reproducible by a second reader rather than asserted.
+  #
+  # Unlike the benchmarks this never degraded to a refusal artefact --- here the
+  # evaluation set *is* the experiment --- so naming it before curation would
+  # have ended the run. That is why this line was commented out until today and
+  # not merely left to fail.
+  #
+  # `provenance: author`, not `instructor`: the strata were read and signed by
+  # the thesis author. If the course instructor reviews them the provenance
+  # changes and the signature with it (D49, §2.7.3).
+  gal_items: eval_sets/gal/items.yaml

@@ -1,0 +1,27 @@
+# The GAL exercise book's own evaluation set --- what a manifest records for it (D51).
+#
+# THE ONE THAT IS NOT A BENCHMARK. U-MATH and UGMathBench say whether a finding
+# holds in general; this says whether it holds where the system is grounded,
+# which is what the thesis claims. Reported in its own files and never merged
+# with the other two: "correct" means a different thing here --- the final
+# step's claims are TRUE --- because this set stores no parsed reference answer
+# (D36).
+
+id: gal
+version: 1
+description: >-
+  Sub-questions of the GAL exercise book, each with its problem's setup and the
+  worked solutions keyed to its letter, built from the book's own markup by
+  scripts/build_gal_evalset.py.
+scored_unit: item
+n_scored_units: 312
+sources:
+  - gal_libro_esercizi_2011
+stratification: eval_sets/gal/strata.yaml
+note: >-
+  Problem and solution text is NOT versioned --- `.gitignore` covers
+  eval_sets/gal/problems/ and solutions/, because they are derived: the builder
+  regenerates them from the book, which is versioned (D47). What
+  is versioned is metadata: identifiers, letters, topics, counts, syllabus
+  references and the stratum. 307 of the 312 items carry at least one worked
+  solution.

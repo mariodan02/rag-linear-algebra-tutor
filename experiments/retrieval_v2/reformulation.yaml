@@ -1,0 +1,55 @@
+# RETRIEVAL v2, passo 4: la query riformulata (D99).
+#
+# Non un braccio di RQ1. Chiede al generatore gia' in uso la domanda che uno
+# studente si fa prima di aprire il libro --- quali concetti e teoremi servono
+# per questo esercizio? --- e ne scrive la risposta come query di ricerca. Lo
+# sweep poi cerca con quella, sugli stessi indici e gli stessi 287 item di RQ1.
+#
+# PERCHE' QUESTO MODELLO E QUESTO SERVER. Lo stesso `nemotron-3-super-120b-a12b`
+# alla stessa revisione della meta' a valle, servito da vLLM sul nodo di calcolo
+# (`hpc/reformulate.sbatch`): i testi degli esercizi sono materiale protetto e non
+# escono dal cluster, e un secondo modello sarebbe un secondo fattore nascosto
+# dentro il primo.
+#
+# UN PASSO FISSO, NON UN AGENTE. Una chiamata per item, prima del retrieval,
+# senza vedere cosa il retrieval restituisce. L'agente che riformula in un ciclo
+# e' RQ2; questo e' il termine di paragone piu' forte che RQ2 possa avere senza
+# esserlo.
+
+experiment_id: retrieval_v2_query_reformulation
+research_question: rq1
+description: >
+  Retrieval v2, step 4: each GAL exercise rewritten by the generator as a search
+  query naming the concepts, theorems and methods it needs, without solving it.
+  A fixed, single-call step before retrieval --- not an agent. The prompt is
+  versioned in scripts/reformulate_queries.py and its hash is in every output.
+
+seed: 0
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+llm_backend:
+  # Identico al blocco di experiments/rq1_downstream/config.yaml: stesso modello,
+  # stesso server locale, stesso timeout. Temperatura e seme stanno nello script,
+  # fissi a 0, perche' una riformulazione che cambia a ogni chiamata renderebbe lo
+  # sweep irripetibile.
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    timeout_s: 120.0
+    retries: 3
+
+evaluation:
+  # Il set che si riformula. Le metriche le calcola lo sweep del retrieval, non
+  # questo passo: qui si scrivono solo le query.
+  eval_sets: ['gal']
+  retrieval_k: [1, 3, 5, 10]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable

@@ -1,0 +1,155 @@
+# RQ5 --- COMMERCIALE, SENZA RETRIEVAL. Modello scelto (D112).
+#
+# Domanda (capitolo 1): in che misura grounding e verifica compensano il divario
+# di capacita' fra modelli open-weight e commerciali, ad architettura fissa.
+#
+# IL DISEGNO (D111). Tre generatori per due condizioni, sei file:
+#
+#                 senza retrieval                 con retrieval (cella D100)
+#   piccolo open  small_open_no_retrieval.yaml    small_open_retrieval.yaml
+#   Nemotron      nemotron_no_retrieval.yaml      nemotron_retrieval.yaml
+#   commerciale   commercial_no_retrieval.yaml    commercial_retrieval.yaml
+#
+# "Compensare" confronta due divari --- senza e con gli strati --- quindi ogni
+# modello corre in entrambe le condizioni. Nella pipeline fissa la verifica
+# RILEVA e non corregge: nessun ciclo verifica-e-rigenera, che e' RQ2.
+#
+# I SEI FILE DIFFERISCONO IN DUE PUNTI SOLI, e `tests/test_rq5_arms.py` lo
+# controlla: `llm_backend` (il generatore) fra i modelli, i blocchi di retrieval
+# ed `extras` fra le condizioni. Tutto il resto, giudice compreso, e' identico.
+#
+# SI LANCIA CON IL RUNNER, procedura `rq5` (solo il set GAL, rifiuta un
+# retriever):  python -m linalg_rag.experiments.run <questo file>
+
+experiment_id: rq5_commercial_no_retrieval
+
+research_question: rq5
+
+description: >-
+  RQ5, the commercial generator, without retrieval. Same judge, prompt, verifier and items as every
+  other RQ5 arm; correctness per stratum and per instrument, never aggregated
+  (D1).
+
+seed: 0
+
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+# --- il generatore: il solo blocco che differisce fra i modelli --------------
+llm_backend:
+  # GPT-5.2 allo snapshot datato (D112). Il livello alto di LinAlg-Bench non
+  # passa i criteri di protocollo --- Gemini solo da un livello di compatibilita'
+  # che ignora in silenzio i parametri non elencati, o1 con lo snapshot
+  # deprecato --- quindi il piu' alto che li passa: l'intermedio, sopra il livello
+  # basso del piccolo open. Gli enunciati GAL possono andare a un'API
+  # commerciale (D108); dati non usati per l'addestramento senza opt-in.
+  #
+  # `reasoning.effort` ha default `none` per questo modello, e non si invia.
+  #
+  # ATTRAVERSO OPENROUTER (D126), perche' la chiave disponibile e' quella. Lo
+  # stesso snapshot: il nome datato `openai/gpt-5.2-20251211` e' accettato, e il
+  # nome canonico dell'alias oggi e' quello. OpenRouter pero' risponde con il
+  # nome breve, quindi il record dira' `served_model_matches_config: false`: lo
+  # snapshot a valle non si verifica dalla risposta, e si dichiara.
+  #
+  # `request_fields` va in OGNI richiesta, e porta i tre vincoli che rendono
+  # l'intermediario un tubo e non un altro modello:
+  #   - `order: [openai/flex]` + `allow_fallbacks: false`: risponde OpenAI o
+  #     nessuno (l'elenco iniziale aveva quattro endpoint). `flex` e' il servizio
+  #     di OpenAI a meta' prezzo per lo STESSO snapshot, con priorita' piu' bassa:
+  #     cambia la coda, non il modello. Scelto il 2026-09-26 per il costo (D126):
+  #     su tre item il servizio standard costava ~0,12 $ a item, e le due run
+  #     complete non stavano nel budget. `openai/flex` va nominato: `openai` da
+  #     solo non lo include;
+  #   - `require_parameters: true`: un parametro che il fornitore non onora fa
+  #     RIFIUTARE la richiesta invece di sparire in silenzio --- il difetto per cui
+  #     D112 aveva escluso Gemini;
+  #   - `data_collection: deny`: solo fornitori che non conservano ne' addestrano
+  #     sui dati, la condizione di D108 per mandare fuori gli enunciati GAL.
+  #
+  # La temperatura: con `require_parameters` la temperatura 0 e' RIFIUTATA (404,
+  # 2026-09-24, sonda a tre chiamate), cioe' GPT-5.2 non la accetta. E' il caso
+  # previsto da D112: il braccio corre al default del fornitore, e l'asimmetria
+  # si riporta con i casi instabili a `--repeat 3`. Per questo, e solo in questo
+  # braccio, `agent.params.temperature` e' `null`: il test dei sei bracci ammette
+  # esattamente questa differenza.
+  kind: chat_completions
+  params:
+    base_url: https://openrouter.ai/api/v1
+    model_id: openai/gpt-5.2-20251211
+    model_version: openai/gpt-5.2-20251211
+    # Il NOME della variabile d'ambiente, mai la chiave: il file e' versionato.
+    api_key_env: OPENROUTER_API_KEY
+    # 600 s e non 120: con il servizio flex (sotto) una richiesta puo' restare in
+    # coda quando OpenAI e' carico, e un timeout corto la farebbe ripagare.
+    timeout_s: 600.0
+    retries: 3
+    request_fields:
+      provider:
+        order: [openai/flex]
+        allow_fallbacks: false
+        require_parameters: true
+        data_collection: deny
+
+# --- identico in tutti e sei i bracci ----------------------------------------
+validator_backend:
+  # IL GIUDICE FISSO (D111): Nemotron in ogni braccio, anche dove genera un altro
+  # modello. Nel braccio Nemotron giudica il proprio testo, e la tesi lo riporta
+  # come minaccia alla validita'; il CAS e' lo strumento primario, perche' e'
+  # l'unico indipendente da tutti i generatori.
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    model_version: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+    timeout_s: 120.0
+    retries: 3
+
+agent:
+  kind: prompted
+  params:
+    solve_prompt_path: prompts/generation/solve.yaml
+    # v17, BYTE PER BYTE il prompt di `rq3_gal_final` e delle corse downstream
+    # (stesso sha256): v18 peggiora il piano (D106), v19 si e' fermato alla sua
+    # soglia (D107). La sonda di emissione si rifa' per ogni generatore con
+    # questo file, `--repeat 3` (D48).
+    formalise_prompt_path: prompts/generation/formalise_v17.yaml
+    allow_draft_prompts: true
+    # GPT-5.2 rifiuta la temperatura 0 (D126): non si invia, e si dichiara.
+    temperature: null
+    max_output_tokens: 16384
+    json_mode: true
+    formalise: true
+
+verifier:
+  # I tre budget di D34, gli stessi di RQ3.
+  kind: sympy
+  params:
+    tolerance: null
+    seconds: 10.0
+    max_entries: 1024
+
+validator:
+  kind: rubric
+  params:
+    rubric_path: eval_sets/judge/rubric.yaml
+    allow_draft_rubric: true
+    temperature: 0.0
+    json_mode: true
+    max_output_tokens: 4096
+
+evaluation:
+  # Il set del corso, con la sua stratificazione firmata: gli stessi item di RQ3.
+  eval_sets: ['gal']
+  retrieval_k: [5]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  gal_items: eval_sets/gal/items.yaml

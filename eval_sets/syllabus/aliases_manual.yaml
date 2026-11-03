@@ -1,0 +1,234 @@
+# Hand-written aliases for the syllabus checklist --- TIER 4, the unsourced one.
+#
+# WHAT THIS FILE IS
+# The other three alias tiers are derived: typography is computed, the two
+# structural rules are applied to the name itself, and cross-book names are read
+# off the theory book. The names below are none of those. They are ordinary
+# Italian linear-algebra usage supplied from outside the corpus, which makes them
+# the only aliases in the checklist that nobody read from a source --- with one
+# exception, marked where it sits, added because the book uses a name the
+# checklist could not match.
+#
+# WHY THEY ARE HERE AND NOT IN checklist.yaml
+# So they can be reviewed as one short list instead of hunted through 259
+# entries, and so re-running the harvest does not lose them. The generated file
+# merges them in; this file is the record of where they came from.
+#
+# WHY THIS IS THE FIRST THING TO CHECK
+# The two ways an alias can be wrong are not symmetric.
+#
+#   A MISSING alias makes a legitimate invocation look out-of-syllabus. It
+#   inflates the violation count --- the system looks worse than it is, and the
+#   error is visible as an implausible number.
+#
+#   A WRONG alias makes something the course does not teach look in-syllabus. It
+#   HIDES a real violation --- the system looks better than it is, and nothing in
+#   the results shows it.
+#
+# Everything in this file risks the second kind. It is therefore deliberately
+# conservative: standard synonyms only, no near-misses, nothing added because it
+# seemed likely. Where a name is genuinely ambiguous between two entries it was
+# left out rather than guessed.
+#
+# WHAT AN AUDIT OF THIS FILE FOUND
+# Two aliases broke the rule immediately above --- each gave one Sarrus entry
+# the other's own name, so both names answered to both entries. Removed; the
+# comment there says why. Seven more repeated a spelling tiers 1--2 already
+# derive, so they claimed to be hand-written knowledge while adding nothing;
+# removed too, because a reviewer's attention is the scarce thing here. One
+# alias was missing and the book itself supplied it.
+#
+# The audit could only measure the WRONG direction, which is the one that
+# hides violations. The MISSING direction stays unmeasured until a model's
+# prose exists to match against: the book's own wording is what the checklist
+# was harvested from, so it cannot tell us what a solution would write instead.
+#
+# HOW MATCHING WORKS
+# Exact after casefolding and whitespace collapse; no fuzzy matching (see
+# `evaluation/syllabus.py`). Accented, unaccented, apostrophe and dash spellings
+# are generated automatically from whatever is written here, so each synonym
+# needs listing once, in its natural spelling.
+#
+# HOW TO EDIT
+# Keys are checklist ids. An id that matches no entry raises rather than being
+# skipped --- silently dropping aliases would degrade matching and move the
+# violation count with nothing to show for it. Deleting a whole key is always
+# safe: the entry keeps its derived spellings.
+
+version: 1
+
+aliases:
+  # --- Named theorems, matrices and linear systems -------------------------
+  theorem_rouche_capelli:
+    - teorema di compatibilità
+    - criterio di Rouché-Capelli
+  theorem_cramer:
+    - regola di Cramer
+    - metodo di Cramer
+  theorem_laplace:
+    - sviluppo di Laplace
+    - primo teorema di Laplace
+    - I teorema di Laplace
+    - regola di Laplace
+  theorem_orlati:
+    # "Kronecker" is the usual Italian name for the same result; the two travel
+    # together in textbooks as "teorema di Kronecker (degli orlati)".
+    - teorema degli orlati
+    - teorema di Kronecker
+    - metodo degli orlati
+    - teorema dei minori orlati
+  # `theorem_sarrus` (named "Sarrus") and `method_regola_di_sarrus` (named
+  # "Regola di Sarrus") are one result the index states twice. Neither is given
+  # the other's name here. Doing that made *both* names answer to *both*
+  # entries --- an ambiguity manufactured by this file rather than read
+  # anywhere, and the one thing its own policy says to leave out. Each entry
+  # still matches its own name; whether the two should be one entry is the
+  # instructor's call, and an alias cannot make it.
+  method_regola_di_sarrus:
+    - metodo di Sarrus
+  theorem_invertibilita_di_una_matrice:
+    - criterio di invertibilità
+    - condizione di invertibilità
+  theorem_inversa_di_una_matrice_metodo_1:
+    - calcolo della matrice inversa
+  method_inversa_di_una_matrice_metodo_2:
+    - calcolo dell'inversa
+  method_riduzione_di_una_matrice_in_forma_a_scalini:
+    - eliminazione di Gauss
+    - metodo di Gauss
+    - algoritmo di Gauss
+    - riduzione a scalini
+    - riduzione di Gauss
+  method_riduzione_di_una_matrice_in_forma_a_scalini_ridotta:
+    - Gauss-Jordan
+    - metodo di Gauss-Jordan
+    - eliminazione di Gauss-Jordan
+    - riduzione a scalini ridotta
+  method_risoluzione_di_un_sistema_lineare_metodo_2_di_eliminazione_gauss:
+    - metodo di eliminazione di Gauss
+    - risoluzione per eliminazione
+  # The index has a typo here ("ntersezione"): a fact about the source, so the
+  # correct spelling is an alias rather than an edit to the name.
+  method_ntersezione_tra_due_rette_dello_spazio_una_in_forma_cartesiana_e_una_in_forma_parametrica:
+    - Intersezione tra due rette dello spazio, una in forma cartesiana e una in forma parametrica
+
+  # --- Definitions the course's vocabulary shortens ------------------------
+  definition_rango_di_una_matrice:
+    - rango
+    # Older Italian usage, still current in some course notes.
+    - caratteristica di una matrice
+  definition_minore_di_una_matrice:
+    - minore
+  definition_orlato_di_un_minore:
+    - minore orlato
+  definition_complemento_algebrico:
+    - cofattore
+  definition_matrice_aggiunta:
+    - aggiunta
+    - matrice dei cofattori trasposta
+  definition_matrice_invertibile:
+    - matrice non singolare
+    - matrice regolare
+  definition_matrice_a_scalini:
+    - forma a scalini
+    - matrice a gradini
+  definition_operazioni_elementari:
+    - operazioni elementari di riga
+    - operazioni elementari sulle righe
+  definition_matrici_equivalenti:
+    - equivalenza per righe
+
+  # --- Vector spaces --------------------------------------------------------
+  definition_base_di_uno_spazio_vettoriale:
+    - base
+  definition_dimensione_di_uno_spazio_vettoriale:
+    - dimensione
+  definition_componenti_di_un_vettore:
+    - coordinate di un vettore
+    - componenti
+  definition_sottospazio_vettoriale:
+    - sottospazio
+  theorem_teorema_della_base:
+    - teorema delle basi
+  theorem_lemma_di_steinitz:
+    - Steinitz
+    - lemma dello scambio
+    - lemma di scambio
+  theorem_relazione_di_grassmann:
+    - formula di Grassmann
+    - Grassmann
+    - formula delle dimensioni
+  theorem_completamento_a_una_base:
+    - teorema del completamento
+    - completamento a base
+  theorem_spazio_nullo:
+    - spazio delle soluzioni
+
+  # --- Euclidean spaces -----------------------------------------------------
+  definition_prodotto_scalare:
+    - prodotto interno
+  definition_prodotto_scalare_standard:
+    - prodotto scalare canonico
+    - prodotto scalare euclideo
+  definition_norma_di_un_vettore:
+    - norma
+    - modulo di un vettore
+    - lunghezza di un vettore
+  definition_sottospazio_ortogonale:
+    - complemento ortogonale
+    - ortogonale di un sottospazio
+  method_gram_schmidt:
+    - procedimento di Gram-Schmidt
+    - algoritmo di Gram-Schmidt
+    # Read off the source, unlike the rest of this file: the exercise book
+    # writes "metodo di Gram-Schmidt" and the checklist could not match it.
+    - metodo di Gram-Schmidt
+    - ortogonalizzazione di Gram-Schmidt
+    - ortonormalizzazione di Gram-Schmidt
+
+  # --- Homomorphisms and diagonalisation -----------------------------------
+  definition_omomorfismo:
+    - applicazione lineare
+    - trasformazione lineare
+  definition_nucleo_di_un_omomorfismo:
+    - nucleo
+    - kernel
+    - ker
+  definition_immagine_di_un_omomorfismo:
+    - immagine
+  definition_controimmagine:
+    - preimmagine
+  definition_autovalore_e_autovettore:
+    - autovalore
+    - autovettore
+    - autovalori e autovettori
+    - valore proprio
+    - vettore proprio
+  definition_autospazio:
+    - spazio proprio
+  theorem_teorema_della_dimensione:
+    - teorema del rango
+    - teorema rango-nullità
+    - teorema nullità più rango
+  theorem_teorema_spettrale:
+    - teorema spettrale reale
+  theorem_caratterizzazione_principale_della_diagonalizzazione:
+    - criterio di diagonalizzabilità
+    - teorema di diagonalizzabilità
+
+  # --- Analytic geometry ----------------------------------------------------
+  theorem_prodotto_vettoriale_nello_spazio:
+    - prodotto vettoriale
+    - prodotto esterno
+  theorem_prodotto_misto_nello_spazio:
+    - prodotto misto
+  method_verifica_rette_complanari_o_sghembe:
+    - condizione di complanarità
+    - complanarità di due rette
+  theorem_equazione_canonica_di_coniche_non_degeneri:
+    - equazione canonica di una conica
+  method_riduzione_in_forma_canonica_di_una_conica_non_degenere:
+    - forma canonica di una conica
+    - riduzione a forma canonica
+  method_completamento_di_un_quadrato:
+    - completamento del quadrato

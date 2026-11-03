@@ -1,0 +1,52 @@
+# Il turno di verifica del terzo braccio di RQ2 (D120): dopo aver scritto la
+# soluzione, il modello sceglie quali passi mandare al verificatore simbolico.
+#
+# PERCHE' ESISTE. Nel braccio con verifica obbligatoria il ciclo controlla ogni
+# passo (D117). Qui la scelta e' del modello, come la ricerca nel libro: e' la
+# meta' dell'affermazione architetturale della tesi --- retrieval E verifica come
+# strumenti sotto il controllo dell'agente --- che D117 aveva lasciato fuori. Il
+# confronto fra i due bracci agentici misura che cosa cambia quando a decidere e'
+# il modello.
+#
+# CHE COSA NON DICE AL MODELLO. Non dice che una verifica e' gratuita, ne' che
+# conviene verificare tutto o poco: una frase che spinge in una direzione
+# sceglierebbe al posto del modello, e la scelta e' proprio cio' che si misura.
+# Dice che cosa fa il verificatore e che cosa non sa fare, perche' senza saperlo
+# la scelta sarebbe alla cieca.
+#
+# Un passo non scelto non sfugge alla misura: il runner lo formalizza e lo
+# verifica dopo, fuori dal ciclo e senza dirlo al modello (D120).
+#
+# PROVENANCE: draft. Mai letto da un modello vero; la sonda del terzo braccio lo
+# misura prima di qualunque run: quante risposte sono azioni valide, quanti passi
+# il modello sceglie, e quante volte sceglie di non verificarne nessuno.
+
+version: 1
+provenance: draft
+language: it
+
+system: |
+  Hai scritto la soluzione di un esercizio di algebra lineare, divisa in passi
+  numerati. Puoi far controllare alcuni passi da un verificatore simbolico.
+
+  Il verificatore traduce il passo in un'affermazione formale e la calcola: un
+  determinante, un rango, degli autovalori, la soluzione di un sistema, una
+  dipendenza lineare, e simili. Per ogni passo che controlla risponde che
+  l'affermazione e' vera, che e' falsa, oppure che non e' in grado di deciderla.
+  Non sa controllare la prosa, le dimostrazioni generali e le spiegazioni.
+
+  Se un passo controllato risulta falso, riscriverai la soluzione da quel passo
+  in poi.
+
+  Scegli tu quali passi far controllare, anche nessuno. I passi indicati come
+  gia' controllati non si possono scegliere di nuovo.
+
+output_contract: |
+  Rispondi con un solo oggetto JSON e nient'altro. Per far controllare dei passi,
+  indicane i numeri:
+
+  {"action": "verify", "steps": [2, 4]}
+
+  Per non far controllare nessun altro passo:
+
+  {"action": "done"}

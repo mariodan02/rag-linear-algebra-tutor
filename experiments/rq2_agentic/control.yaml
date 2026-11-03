@@ -1,0 +1,158 @@
+# RQ2 --- IL BRACCIO DI CONTROLLO: la pipeline a passata singola.
+#
+# E' `nemotron_retrieval.yaml` di RQ5 riga per riga, salvo `experiment_id`,
+# `research_question` e `description`, e `tests/test_rq2_arms.py` lo tiene cosi'.
+# Il braccio agentico (`config.yaml`) e' questo piu' `extras.agent_loop`: i due
+# differiscono nel ciclo e in nient'altro, che e' cio' che rende attribuibile la
+# differenza fra le loro cifre.
+#
+# PERCHE' UNA COPIA E NON LE CORSE RQ5 GIA' IN CODA (D117). Quelle sono a
+# f958b24, e il ciclo cambiera' il codice che il generatore condivide con questo
+# braccio: un controllo a un commit diverso differirebbe per il codice oltre che
+# per il ciclo. Rilanciare il file di RQ5 non e' la via d'uscita --- il
+# checkpoint e' indicizzato per hash del config (D113), quindi riprenderebbe gli
+# item gia' fatti, e spostarlo romperebbe il report di RQ4, che legge quei
+# checkpoint e rifiuta commit diversi. Un file con un `experiment_id` suo ha un
+# hash suo, quindi un checkpoint suo.
+#
+# SI LANCIA CON scripts/rq1_downstream.py, alla cella di D100 (i flag sono
+# pinnati in `extras.retrieval_cell` e lo script rifiuta gli altri), **allo
+# stesso commit del braccio agentico**:
+#   --config experiments/rq2_agentic/control.yaml --size 2048 --k 20 \
+#   --context-characters 28000 \
+#   --reformulations results/reformulations/retrieval_v2_query_reformulation/d12f7678067d/reformulations.jsonl
+
+experiment_id: rq2_fixed_pipeline_control
+
+research_question: rq2
+
+description: >-
+  RQ2's control arm: retrieval at a fixed position, one pass, no loop. The CAS
+  detects and does not correct. Identical to the agentic arm except for the loop,
+  and run at the same commit; correctness per stratum and per instrument, never
+  aggregated (D1).
+
+seed: 0
+
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+# --- retrieval: la cella di D100, identica nei tre bracci con retrieval -------
+# I blocchi sono quelli di `experiments/rq1_downstream/config.yaml`, la
+# condizione fixed size: il braccio che guida le metriche di retrieval a ogni
+# budget, scelto per quello e non per il downstream, dove nessun braccio si
+# separa (D100). Budget, cut-off, tetto e query sono flag dello script e stanno
+# in `extras.retrieval_cell`.
+
+extractor:
+  kind: latex
+  params:
+    encoding: iso-8859-1
+    role_map_name: exercise_book
+
+chunker:
+  kind: fixed_size
+  params:
+    chunk_size: 1000
+    overlap: 200
+    size_unit: characters
+
+embedding_model:
+  kind: sentence_transformers
+  params:
+    model_id: BAAI/bge-m3
+    revision: 5617a9f61b028005a4858fdac845db406aefb181
+    query_prefix: ""
+    document_prefix: ""
+    batch_size: 8
+
+retriever:
+  kind: exact_numpy
+  params:
+    top_k: 10
+    attach_chunks: true
+
+# --- il generatore: il solo blocco che differisce fra i modelli --------------
+llm_backend:
+  # Il modello di RQ1-RQ3, servito in locale con vLLM (hpc/rq1_downstream.sbatch).
+  # Rieseguito dentro RQ5 invece di riusare le corse chiuse: stesso commit e
+  # stessa guardia di D104 degli altri due generatori.
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    # La revisione dichiarata in config, non solo in un commento. La precisione
+    # (bfloat16) non ha un campo nel backend: viene dai pesi che lo sbatch serve,
+    # `MODEL_REPO=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16`.
+    model_version: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+    timeout_s: 120.0
+    retries: 3
+
+# --- identico in tutti e sei i bracci ----------------------------------------
+validator_backend:
+  # IL GIUDICE FISSO (D111): Nemotron in ogni braccio, anche dove genera un altro
+  # modello. Nel braccio Nemotron giudica il proprio testo, e la tesi lo riporta
+  # come minaccia alla validita'; il CAS e' lo strumento primario, perche' e'
+  # l'unico indipendente da tutti i generatori.
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    model_version: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+    timeout_s: 120.0
+    retries: 3
+
+agent:
+  kind: prompted
+  params:
+    solve_prompt_path: prompts/generation/solve.yaml
+    # v17, BYTE PER BYTE il prompt di `rq3_gal_final` e delle corse downstream
+    # (stesso sha256): v18 peggiora il piano (D106), v19 si e' fermato alla sua
+    # soglia (D107). La sonda di emissione si rifa' per ogni generatore con
+    # questo file, `--repeat 3` (D48).
+    formalise_prompt_path: prompts/generation/formalise_v17.yaml
+    allow_draft_prompts: true
+    temperature: 0.0
+    max_output_tokens: 16384
+    json_mode: true
+    formalise: true
+
+verifier:
+  # I tre budget di D34, gli stessi di RQ3.
+  kind: sympy
+  params:
+    tolerance: null
+    seconds: 10.0
+    max_entries: 1024
+
+validator:
+  kind: rubric
+  params:
+    rubric_path: eval_sets/judge/rubric.yaml
+    allow_draft_rubric: true
+    temperature: 0.0
+    json_mode: true
+    max_output_tokens: 4096
+
+evaluation:
+  # Il set del corso, con la sua stratificazione firmata: gli stessi item di RQ3.
+  eval_sets: ['gal']
+  retrieval_k: [5]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  gal_items: eval_sets/gal/items.yaml
+  # La cella di D100. `scripts/rq1_downstream.py` rifiuta di partire con flag
+  # diversi, perche' i flag non entrano nel config hash.
+  retrieval_cell:
+    size: 2048
+    k: 20
+    context_characters: 28000
+    reformulations: results/reformulations/retrieval_v2_query_reformulation/d12f7678067d/reformulations.jsonl

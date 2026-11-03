@@ -1,0 +1,297 @@
+# RQ2 SUI MODELLI APERTI (D138): Qwen3-235B-A22B-Instruct-2507, il ciclo che verifica ogni passo.
+#
+# Copia di experiments/rq2_agentic/config.yaml, il braccio di Nemotron, che ne differisce
+# in tre cose sole: experiment_id, il blocco llm_backend (il generatore, e quindi
+# anche l'agente) e agent.max_steps a 60. Il giudice resta Nemotron, come in ogni
+# braccio di RQ5 (D111). tests/test_rq2_open_arms.py tiene i quattro file allineati
+# a quelli di Nemotron. Si lancia con hpc/rq5_two_node.sbatch, MODE=agentic.
+#
+# Sotto, invariato, il commento del file di Nemotron.
+#
+# RQ2 --- IL BRACCIO AGENTICO.
+#
+# Domanda (capitolo 1): un ciclo verifica-e-rigenera riduce le risposte finali
+# errate rispetto a una pipeline a passata singola, e con quale costo in
+# latenza?
+#
+# SI LANCIA CON scripts/rq2_agentic.py (hpc/rq2_agentic.sbatch sul cluster).
+# Ogni blocco qui e' quello del controllo, cosi' la sola cosa nuova e' il ciclo.
+# Le regole del ciclo sono decise (D114, D117), come e' costruito pure (D118,
+# D119), e stanno in `extras.agent_loop`, dove `LoopRules` le confronta con il
+# codice e rifiuta una differenza. I due tetti li fissa la SONDA (`--probe`, tetti
+# da riga di comando, non riportabile); la run rifiuta di partire finche' valgono
+# `TODO_AFTER_PROBE`.
+#
+# IL CONFRONTO. Il braccio di controllo e il braccio agentico differiscono SOLO
+# per il ciclo. Il controllo e' `control.yaml`, qui accanto (D117): una copia RQ2
+# di `experiments/rq5_open_vs_commercial/nemotron_retrieval.yaml`, che si corre
+# **allo stesso commit** di questo braccio --- le corse Nemotron di RQ5 sono a
+# f958b24 e il ciclo cambiera' il codice che i due bracci condividono. Ogni
+# blocco qui sotto e' quello del controllo e l'unico in piu' e'
+# `extras.agent_loop`; `tests/test_rq2_arms.py` tiene allineati i due file, come
+# `tests/test_rq5_arms.py` fa per i sei di RQ5. Il secondo riferimento, quello
+# senza libro, resta `rq5_nemotron_no_retrieval.yaml`.
+#
+# NON SI LANCIA CON scripts/rq1_downstream.py, che lo rifiuta per via di
+# `extras.agent_loop`. Quello script esegue la pipeline a posizione fissa: dato
+# questo file, produrrebbe il controllo sotto l'identificatore del braccio
+# agentico. Il controllo invece si lancia proprio con quello. Per la stessa ragione la cella di
+# retrieval sta in `extras.retrieval_tool` e non in `extras.retrieval_cell`, e
+# non nomina il file delle riformulazioni: nel braccio agentico la query la
+# scrive l'agente (`agent_loop.retrieval_policy`, D114).
+#
+# LA LATENZA E' META' DELLA DOMANDA: il budget del ciclo e' un parametro
+# sperimentale e non una valvola di sicurezza, perche' delimita il costo che si
+# riporta.
+
+experiment_id: rq2_open_qwen3_loop
+
+research_question: rq2
+
+description: >-
+  RQ2, the agentic arm: the generator decides when to retrieve and with what
+  query, submits its claims to the CAS, and regenerates under a declared rule.
+  Everything except the loop is identical to the single-pass control; tool calls
+  are recorded per solution so the latency cost is attributable to the decisions
+  that caused it. Correctness per stratum and per instrument, never aggregated
+  (D1).
+
+seed: 0
+
+allow_dirty_worktree: false
+
+paths:
+  data_root: data
+  content_root: eval_sets/gal
+  output_root: results
+
+# --- retrieval: l'indice della cella D100, offerto come strumento ------------
+# Stessi blocchi del controllo. Cambia chi chiama il retriever e con quale query,
+# non l'indice.
+
+extractor:
+  kind: latex
+  params:
+    encoding: iso-8859-1
+    role_map_name: exercise_book
+
+chunker:
+  kind: fixed_size
+  params:
+    chunk_size: 1000
+    overlap: 200
+    size_unit: characters
+
+embedding_model:
+  kind: sentence_transformers
+  params:
+    model_id: BAAI/bge-m3
+    revision: 5617a9f61b028005a4858fdac845db406aefb181
+    query_prefix: ""
+    document_prefix: ""
+    batch_size: 8
+
+retriever:
+  kind: exact_numpy
+  params:
+    top_k: 10
+    attach_chunks: true
+
+# --- il generatore: lo stesso del controllo -----------------------------------
+llm_backend:
+  # Qwen3-235B-A22B-Instruct-2507, servito su un secondo nodo dello stesso job (hpc/rq5_two_node.sbatch)
+  # ed esposto qui da hpc/tcp_relay.py, con la chiave che il job genera e non
+  # scrive: lo stesso blocco dei bracci di RQ5 rifatti con il tetto a 60 (D132).
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8001/v1
+    model_id: Qwen/Qwen3-235B-A22B-Instruct-2507-FP8
+    model_version: e156cb4efae43fbee1a1ab073f946a1377e6b969
+    api_key_env: RQ5_GENERATOR_API_KEY
+    timeout_s: 600.0
+    retries: 3
+
+validator_backend:
+  # Il giudice fisso di D111, dichiarato come nel controllo. Qui pesa di piu'
+  # che in RQ5: il CAS e' il SEGNALE del ciclo, quindi non puo' essere l'unico
+  # strumento che ne misura l'esito --- un ciclo che rigenera finche' il CAS non
+  # refuta abbassa le refutazioni per costruzione, anche solo formalizzando meno.
+  kind: chat_completions
+  params:
+    base_url: http://127.0.0.1:8000/v1
+    model_id: nvidia/nemotron-3-super-120b-a12b
+    model_version: 2dc98e2afe4face0e4ce40972a915c45368bd34a
+    timeout_s: 120.0
+    retries: 3
+
+agent:
+  # `prompted` e' il GENERATORE, non il ciclo: il nome del campo viene da prima
+  # che il generatore esistesse. Il ciclo (`agent/loop.py`) lo avvolge, e lo
+  # costruisce `scripts/rq2_agentic.py` leggendo `extras.agent_loop`: questo
+  # blocco resta identico a quello del controllo.
+  kind: prompted
+  params:
+    solve_prompt_path: prompts/generation/solve.yaml
+    # v17, lo stesso sha256 del controllo (D106, D107).
+    formalise_prompt_path: prompts/generation/formalise_v17.yaml
+    allow_draft_prompts: true
+    temperature: 0.0
+    max_output_tokens: 16384
+    json_mode: true
+    formalise: true
+    # 60 e non 20, come nei bracci di RQ5 di questo modello (D132).
+    max_steps: 60
+
+verifier:
+  # I tre budget di D34, gli stessi di RQ3 e RQ5.
+  kind: sympy
+  params:
+    tolerance: null
+    seconds: 10.0
+    max_entries: 1024
+
+validator:
+  kind: rubric
+  params:
+    rubric_path: eval_sets/judge/rubric.yaml
+    allow_draft_rubric: true
+    temperature: 0.0
+    json_mode: true
+    max_output_tokens: 4096
+
+evaluation:
+  eval_sets: ['gal']
+  retrieval_k: [5]
+  strata:
+    - fully_verifiable
+    - partially_verifiable
+    - not_verifiable
+
+extras:
+  gal_items: eval_sets/gal/items.yaml
+
+  # La cella D100 senza la query: indice a 2.048 caratteri, 20 chunk per
+  # chiamata, e 28.000 caratteri di testo recuperato PER PASSATA, SOMMANDO TUTTE
+  # LE RICERCHE (D118): lo stesso tetto del controllo, cosi' l'agente sceglie che
+  # cosa entra nel contesto e non quanto.
+  retrieval_tool:
+    size: 2048
+    k: 20
+    context_characters: 28000
+
+  # LE REGOLE DEL CICLO (D114, D117, D118). Il codice le esegue e `LoopRules` le
+  # confronta con questi valori: un valore diverso da cio' che il codice fa ferma
+  # la run, invece di produrre cifre su un ciclo che non e' girato.
+  agent_loop:
+    # 1. Il retrieval lo decide l'agente, con una query scritta da lui, e lo
+    #    strumento resta disponibile a ogni turno, anche dopo una refutazione.
+    #    Nessuna regola fissa: una regola fissa e' la pipeline del controllo.
+    retrieval_policy:
+      decided_by: agent
+      query: agent_written
+      available: every_turn
+      # D118: un'azione JSON ({"action": "search"|"solve"}), non una tool call
+      # nativa --- il backend non serializza i tool, e su vLLM il parser cambia
+      # per famiglia di modello, che RQ5 confronterebbe insieme ai modelli.
+      # Una risposta malformata vale `solve`, ed e' contata.
+      protocol: json_action
+      context_characters_scope: per_pass_total
+
+    # 1-bis. La verifica la esegue il CICLO a fine di ogni passata, non l'agente
+    #    (D117). Il controllo verifica ogni passo: se qui verificare fosse
+    #    facoltativo, i due bracci differirebbero per due cose invece che per una,
+    #    e un modello salterebbe la verifica proprio dove e' sicuro di se', che e'
+    #    la forma della confabulazione. Sotto il controllo dell'agente resta il
+    #    solo retrieval, ed e' una deviazione dichiarata dal capitolo 1.
+    #    Il terzo braccio, `agent_verifies.yaml`, lascia invece la scelta
+    #    all'agente (D120): i due differiscono solo in questo valore.
+    verification: every_pass_by_loop
+
+    # 2. Che cosa fa rigenerare, per esito e per ragione di astensione.
+    #    - REFUTED: la soluzione si rigenera dal passo refutato;
+    #    - ABSTAINED per un difetto di scrittura del claim: si riformalizza SOLO
+    #      quel passo, la matematica non si tocca;
+    #    - ABSTAINED indecidibile o per timeout, ERROR, passo senza claim: nulla.
+    #      Rigenerare li' spinge a riscrivere passi giusti finche' diventano
+    #      verificabili, e a emettere claim del tipo sbagliato, che refutano passi
+    #      veri. ERROR e' un guasto del verificatore, non del generatore.
+    regenerate_on:
+      refuted: regenerate_from_step
+      # D118: dal PRIMO refutato; i riparabili che lo precedono si riformalizzano
+      # nella stessa passata; ogni passo si riformalizza al piu' una volta; un
+      # tentativo e' una passata, ed e' l'unita' che il tetto conta.
+      regenerate_from: earliest_refuted_step
+      reformalisations_per_step: 1
+      attempt_unit: pass
+      abstained_reformalise: [unparseable, unsupported_claim_kind]
+      no_action: [undecidable, timeout, no_formal_claim, missing_reference, error]
+
+    # 3. Che cosa torna al generatore: il passo, il claim come formalizzato e il
+    #    verdetto. Il `detail` di una refutazione NO: porta spesso il valore
+    #    giusto ("they are ['0']", "holds exactly for h in [1]"), e passarlo fa
+    #    correggere il CAS invece del generatore. Il `detail` di un'astensione
+    #    riparabile si': parla della sintassi del claim, non del risultato.
+    diagnosis:
+      step_index: true
+      claim: true
+      outcome: true
+      refutation_detail: withheld
+      reformalise_detail: passed
+
+    # 4. Ci si ferma quando una passata non contiene nulla che attivi la regola 2,
+    #    o al tetto. Il "ho finito" dell'agente non basta: un modello dichiara
+    #    chiusa anche una soluzione sbagliata. Si restituisce l'ULTIMO tentativo,
+    #    non il migliore secondo il CAS: scegliere con lo strumento che poi misura
+    #    vizia la misura.
+    termination:
+      stop_when: nothing_triggers_regeneration
+      agent_declared_done: not_sufficient
+      returned_attempt: last
+
+    # IL BUDGET: la REGOLA e' decisa (D117), i valori si fissano dalla sonda.
+    #
+    # `max_regenerations` (N) si sceglie prima della corsa completa, sulla sonda
+    # da pochi item, GUARDANDO SOLO IL COSTO --- tempo per item, e se le
+    # traiettorie si fermano da sole prima del tetto --- e mai la correttezza.
+    # Poi il valore e la sua evidenza entrano in D117, come fece D34 per i tre
+    # budget del verificatore.
+    #
+    # Una corsa a tetto N contiene le corse a ogni tetto piu' basso: si
+    # restituisce l'ultimo tentativo e lo stop e' deterministico dato il
+    # percorso, quindi l'esito a tetto c e' il tentativo min(c, ultimo). La curva
+    # latenza-correttezza esce da una corsa sola, per troncamento --- purche' il
+    # runner registri OGNI tentativo (soluzione, esiti CAS, copertura, latenza,
+    # token) e il giudice veda ogni tentativo, non solo l'ultimo: una curva letta
+    # col solo CAS sarebbe circolare, perche' il CAS e' anche il segnale del
+    # ciclo. Il costo del giudice si riporta a parte: e' costo di misura, non
+    # latenza del sistema.
+    #
+    # Il tetto sulle chiamate di retrieval per passata viene dalla sonda con lo
+    # stesso criterio, e non e' troncabile: e' fisso.
+    # Dopo la sonda: un intero, e {search_corpus: <ricerche per passata>}.
+    # `LoopRules` rifiuta ogni altra forma, e il runner rifiuta di partire finche'
+    # leggono TODO_AFTER_PROBE (D119).
+    # Fissati dalle sonde del 2026-09-18 (job 564898 e 564899, commit 583b91d,
+    # dieci item ciascuna), sul solo costo e mai sulla correttezza, che quelle
+    # sonde non hanno nemmeno stampato (D121). L'evidenza sta in D117, punto C.
+    max_regenerations: 3
+    max_calls_per_tool: {search_corpus: 3}
+    # Nessun tetto indipendente: lo determinano i due sopra.
+    max_calls_total: derived_from_caps
+
+    # IL TETTO DI USCITA DEI DUE TURNI (D122). Il turno di ricerca e quello di
+    # verifica rispondono con un'azione JSON di poche decine di token, e prima
+    # ereditavano i 16.384 del generatore. Nella prima sonda, in 2 riscritture su
+    # 6 il modello ha scritto senza fermarsi fino al timeout di 120 s, identico a
+    # ogni ritentativo (temperatura 0): circa 6 minuti persi e il ciclo
+    # dell'item chiuso come errore. Con un tetto suo la risposta si ferma in
+    # pochi secondi con `length`, che il turno conta come azione non valida:
+    # `solve` per la ricerca, `done` per la verifica. 512 e' circa dieci volte
+    # l'azione piu' lunga plausibile: limita il costo e non tocca cio' che
+    # un'azione valida puo' dire. `LoopRules` lo esige: senza, i turni
+    # tornerebbero al tetto del generatore.
+    turn_max_output_tokens: 512
+
+    # Perche' un tetto che morde si veda invece di confondersi con una soluzione
+    # accettata: nothing_triggers | cap_reached | generation_error.
+    record_stop_reason: true
