@@ -33,6 +33,68 @@ Il capitolo 10 misura l'allineamento al corso e la qualità didattica delle
 soluzioni. Gli esiti di tutte le domande sono riassunti in
 [`docs/STATO.md`](docs/STATO.md), insieme alle cifre del corpus e del codice.
 
+## Gli esiti
+
+Gli esperimenti usano i 312 esercizi del corso e due benchmark esterni (U-MATH e
+UGMathBench). Le accuratezze sono calcolate sullo strato degli esercizi
+pienamente verificabili, sugli item che lo strumento ha deciso, e i due strumenti
+non vengono mai mediati: il verificatore SymPy certifica, il validatore LLM
+giudica. Una differenza conta solo se supera due errori standard combinati, con
+un criterio fissato prima di leggere i risultati.
+
+- **Verifica simbolica e validatore (RQ3).** Non si sostituiscono. Il
+  verificatore decide 466 passi su 1.721; il validatore li giudica quasi tutti.
+  In 55 soluzioni il validatore ha accettato il ragionamento anche se il
+  verificatore aveva refutato una delle asserzioni. Nella revisione a mano
+  nessuna asserzione refutata era vera così come scritta; molte, però, erano un
+  passo tradotto nell'asserzione sbagliata e non un errore della soluzione.
+- **Chunking (RQ1).** Il chunking a dimensione fissa resta davanti a quelli
+  strutturati in quasi tutte le celle: con budget di 2.048 caratteri, unit recall
+  nei primi cinque risultati 0,104 contro 0,067–0,096. L'ordine regge con un
+  secondo modello di embedding. Sulla correttezza delle risposte i quattro bracci
+  non si separano tra loro né dalla configurazione senza retrieval.
+- **La query (RQ1).** Quello che limita il retrieval è la query, non il chunking.
+  Se il modello riscrive prima l'esercizio come query che nomina i concetti
+  necessari, la unit recall nei primi venti risultati sale da 0,297 a 0,560, e
+  almeno un'unità rilevante viene trovata per lo 0,805 degli esercizi. Le
+  soluzioni però non risultano corrette più spesso.
+- **Il ciclo agentico (RQ2).** Verificare ogni passo e rigenerare non fa
+  accettare più soluzioni al validatore: 0,795 con il ciclo contro 0,796 con la
+  passata singola, a 21 secondi per esercizio invece di 14. Sale invece la quota
+  di risposte finali certificate dal verificatore, da 0,619 a 0,816 dopo una
+  rigenerazione, ma il verificatore è anche il segnale che il ciclo ottimizza.
+  Con Llama-3.3-70B e Qwen3-235B-A22B come generatori l'esito è lo stesso.
+- **Contesto lungo contro retrieval (RQ4).** Con i due libri nel contesto il
+  validatore accetta lo 0,662 delle soluzioni, contro 0,789 con il retrieval e
+  0,836 senza contesto. Il prompt mediano passa da 42.054 a 202.563 token, e il
+  costo per esercizio da 0,0041 a 0,0176 dollari. Spostare il materiale
+  rilevante all'inizio, a metà o alla fine del contesto non fa differenze
+  misurabili.
+- **Modelli aperti e commerciali (RQ5).** Secondo il verificatore GPT-5.2 è
+  davanti a Llama-3.3-70B di 0,408–0,433, a seconda di come si contano gli
+  esercizi che il modello più piccolo non riesce a risolvere, e il retrieval non
+  riduce questo divario. Il verdetto fissato in anticipo è sospeso, perché i due
+  modelli falliscono con frequenze diverse; un'analisi di sensibilità, progettata
+  dopo, dà lo stesso esito sotto entrambi i trattamenti. Qwen3-235B-A22B
+  raggiunge GPT-5.2 secondo il validatore (0,901 contro 0,938), ma non secondo il
+  verificatore.
+- **Allineamento e qualità didattica (capitolo 10).** Le soluzioni usano i
+  risultati e i simboli del corso, tranne le matrici, scritte tra parentesi
+  quadre. Con il retrieval Llama-3.3-70B segue il metodo della soluzione del
+  libro nello 0,479 dei casi contro lo 0,352 senza (McNemar esatto,
+  p = 0,0003); per il generatore principale la direzione è la stessa ma entro il
+  caso (0,512 contro 0,475). Nella pipeline fissa lo 0,37 delle soluzioni dice in
+  modo esplicito perché fa la maggior parte dei passi.
+
+In sintesi, i tre strumenti danno letture che non si sostituiscono, e
+l'intervento pensato per migliorare l'affidabilità ha spostato al massimo la
+lettura del verificatore. Per chi progetta un sistema simile: tenere il
+retrieval con il generatore principale, dove non costa correttezza
+rilevabile; con un generatore debole conta più un modello migliore che più
+contesto; usare il ciclo verifica-e-rigenera solo dove servono risposte finali
+certificate; preferire il retrieval al corso intero nel contesto, che è meno
+corretto e costa circa quattro volte tanto.
+
 Lo schema del sistema, in breve:
 
 ```
@@ -607,6 +669,21 @@ strumento (CAS o validatore), senza mai farne una media; e quando un passo
 contiene più asserzioni conta l'esito peggiore, nell'ordine refutato, errore,
 astenuto, verificato (D3). Inoltre il criterio con cui leggere una run l'ho
 sempre fissato prima di guardarne i risultati.
+
+## Come citare
+
+```bibtex
+@mastersthesis{daniello2026linalgrag,
+  author = {D'Aniello, Mario},
+  title  = {Retrieval-Augmented {LLMs} for Linear Algebra Education:
+            Agentic Architecture and Symbolic Verification},
+  school = {University of Salerno, Department of Information and Electrical
+            Engineering and Applied Mathematics},
+  type   = {Master's thesis in Computer Engineering},
+  year   = {2026},
+  url    = {https://github.com/mariodan02/rag-linear-algebra-tutor}
+}
+```
 
 ## Licenza
 
