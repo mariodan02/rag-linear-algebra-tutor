@@ -649,6 +649,41 @@ separato (`linalg_solver`, backend FastAPI e frontend React) che usa
 e avvio sono spiegati in [`webapp/README.md`](webapp/README.md). La web app non
 produce nessuno dei risultati della tesi.
 
+Nella pagina si sceglie un esercizio del corso oppure se ne scrive uno. Con
+*Risolvi* il sistema scrive la soluzione; con *Controlla* legge, passo per
+passo, la soluzione scritta dallo studente:
+
+<p>
+  <img src="docs/figures/webapp-risolvi.png" alt="Scheda Risolvi: l'utente scrive un sistema lineare da risolvere" width="49%">
+  <img src="docs/figures/webapp-controlla.png" alt="Scheda Controlla: l'utente scrive la propria soluzione, con un errore voluto, da far controllare" width="49%">
+</p>
+
+Ogni passo della soluzione viene letto da due strumenti separati, i cui
+risultati non vengono mai sommati. SymPy certifica l'asserzione formale del passo
+oppure dice che non può decidere; il giudice LLM dà un giudizio. In cima la
+pagina mostra che cosa l'agente ha cercato nei libri e, per ogni tentativo del
+ciclo, che cosa gli è stato detto:
+
+<p align="center">
+  <img src="docs/figures/webapp-passi.png" alt="Una soluzione letta passo per passo: riepilogo di SymPy (verificati, refutati, non decisi) e del giudice LLM, poi i passi con il verdetto di ciascuno" width="75%">
+</p>
+
+Per un passo refutato la pagina mostra l'asserzione in JSON e la spiegazione di
+SymPy. Durante il ciclo questa spiegazione non torna al modello, perché spesso
+contiene già il valore giusto (D114):
+
+<p align="center">
+  <img src="docs/figures/webapp-refutazione.png" alt="Dettaglio di un passo refutato: l'asserzione solution_set e la spiegazione di SymPy che il modello non ha visto" width="75%">
+</p>
+
+Per ogni esercizio si possono confrontare le soluzioni registrate dei quattro
+generatori (Nemotron 3 Super, Llama 3.3 70B, Qwen3 235B e GPT-5.2) nelle
+configurazioni di RQ2 e RQ5:
+
+<p align="center">
+  <img src="docs/figures/webapp-modelli.png" alt="Selettore delle soluzioni registrate per modello e configurazione" width="75%">
+</p>
+
 ## Documenti
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): tutte le decisioni prese, con la
